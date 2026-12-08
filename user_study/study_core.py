@@ -52,7 +52,8 @@ _SHA: Dict[str, str] = {}
 
 def _gh(method: str, path: str, body=None):
     import urllib.request, urllib.error
-    req = urllib.request.Request(f"{GH_API}/repos/{GH_REPO}/contents/{path}", method=method,
+    url = f"{GH_API}/repos/{GH_REPO}" if path is None else f"{GH_API}/repos/{GH_REPO}/contents/{path}"
+    req = urllib.request.Request(url, method=method,
                                  data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json",
                                           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "kba-study"})
@@ -69,14 +70,29 @@ def _gh(method: str, path: str, body=None):
         return 0, {"error": str(e)}
 
 
-def gh_create(path: str, text: str) -> bool:
-    """Create a file only if it does not exist yet (used to claim participant numbers). True if created."""
+def gh_create(path: str, text: str) -> int:
+    """Create a file only if it does not exist yet (used to claim participant numbers).
+    Returns the HTTP status: 201 created, 422 already exists, anything else is an error."""
     import base64
     code, res = _gh("PUT", path, {"message": f"add {path}", "content": base64.b64encode(text.encode()).decode()})
     if code in (200, 201):
         _SHA[path] = res.get("content", {}).get("sha", "")
-        return True
-    return False
+        return 201
+    return code
+
+
+def storage_check():
+    """Can the app read and write the data repository? Returns (ok, message for the researcher)."""
+    if not CLOUD:
+        return True, ""
+    code, res = _gh("GET", None)              # the repository itself
+    if code == 200 and isinstance(res, dict):
+        if not res.get("permissions", {}).get("push", True):
+            return False, "The token can read but not write the data repository (Contents: Read and write is needed)."
+        return True, ""
+    hint = {0: "network error", 401: "token is wrong or expired", 403: "token has no write permission (Contents: Read and write)",
+            404: "repository not found: check DATA_REPO (owner/name) and that the token includes this repository"}.get(code, "")
+    return False, f"Data storage not reachable (HTTP {code}{': ' + hint if hint else ''}). Check DATA_REPO and GITHUB_TOKEN in the app's Secrets."
 
 
 def gh_write(path: str, text: str, tries: int = 4) -> bool:
@@ -473,10 +489,13 @@ def allocate_id(start: int = 1, stop: int = 900) -> int:
         if n in used:
             continue
         if CLOUD:                      # the data repository decides: only one session can create ids/<n>
-            if gh_create(f"ids/{n}", time.strftime("%Y-%m-%d %H:%M:%S")):
+            code = gh_create(f"ids/{n}", time.strftime("%Y-%m-%d %H:%M:%S"))
+            if code == 201:
                 register_id(n)
                 return n
-            continue
+            if code == 422:            # someone else already has this number
+                continue
+            raise RuntimeError(f"data storage error (HTTP {code}) while claiming a participant number")
         try:
             fd = os.open(os.path.join(claim_dir, str(n)), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             os.close(fd)

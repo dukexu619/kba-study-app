@@ -171,6 +171,11 @@ if ss.step == "setup":
                 st.error(T("need_nick")); st.stop()
             if (code or "").strip().upper() != S.access_code():
                 st.error(T("bad_code")); st.stop()
+            ok_store, msg = S.storage_check()
+            if not ok_store:
+                st.error("The study cannot save answers right now. Please contact the researcher. / "
+                         "目前无法保存答题数据，请联系研究者。\n\n" + msg)
+                st.stop()
             pilot = qp.get("pilot") == "1"
             pnum = S.allocate_id(900, 999) if pilot else S.allocate_id(1, 900)
             S.save_nickname(pnum, nick)
