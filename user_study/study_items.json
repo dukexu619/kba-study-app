@@ -1,0 +1,364 @@
+{
+ "warmup": [
+  {
+   "id": "W00",
+   "domain": "code",
+   "concept": "basics",
+   "code": "total = 0\nfor x in [4, 7, 1, 8]:\n    if x % 2 == 0:\n        total += x\nprint(total)",
+   "question": "What does this code print?",
+   "answer": "12"
+  },
+  {
+   "id": "W01",
+   "domain": "code",
+   "concept": "dict",
+   "code": "d = {'x': 1}\nd['y'] = d['x'] + 2\nd['x'] = 5\nprint(sum(d.values()))",
+   "question": "What does this code print?",
+   "answer": "8"
+  },
+  {
+   "id": "W02",
+   "domain": "code",
+   "concept": "nested_loops",
+   "code": "c = 0\nfor i in range(3):\n    for j in range(i, 3):\n        c += 1\nprint(c)",
+   "question": "What does this code print?",
+   "answer": "6"
+  },
+  {
+   "id": "W03",
+   "domain": "code",
+   "concept": "hashing",
+   "code": "need = {}\nnums = [2, 7, 4, 5]\nfor i, x in enumerate(nums):\n    need[9 - x] = i\nprint(need.get(5))",
+   "question": "What does this code print?",
+   "answer": "2"
+  },
+  {
+   "id": "W04",
+   "domain": "code",
+   "concept": "hashing",
+   "code": "seen = set()\ndups = []\nfor x in [3, 1, 3, 2, 1]:\n    if x in seen:\n        dups.append(x)\n    seen.add(x)\nprint(dups)",
+   "question": "What does this code print?",
+   "answer": "[3, 1]"
+  },
+  {
+   "id": "W05",
+   "domain": "code",
+   "concept": "recursion",
+   "code": "def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\nprint(f(4))",
+   "question": "What does this code print?",
+   "answer": "10"
+  },
+  {
+   "id": "W06",
+   "domain": "code",
+   "concept": "recursion",
+   "code": "def g(s):\n    if len(s) <= 1:\n        return s\n    return g(s[1:]) + s[0]\nprint(g('abc'))",
+   "question": "What does this code print?",
+   "answer": "cba"
+  },
+  {
+   "id": "W07",
+   "domain": "math",
+   "concept": "math_basics",
+   "code": null,
+   "question": "If 2x + 3 = 11, what is x?",
+   "answer": "4"
+  },
+  {
+   "id": "W08",
+   "domain": "math",
+   "concept": "algebraic_manipulation",
+   "code": null,
+   "question": "A number S satisfies S = 2 + S/3. What is S?",
+   "answer": "3"
+  },
+  {
+   "id": "W09",
+   "domain": "math",
+   "concept": "counting",
+   "code": null,
+   "question": "How many 2-letter codes can you make from the letters A, B, C if letters may repeat (e.g. AA, AB)?",
+   "answer": "9"
+  },
+  {
+   "id": "W10",
+   "domain": "math",
+   "concept": "combinatorics",
+   "code": null,
+   "question": "In how many ways can you choose 2 people out of 6 (order does not matter)?",
+   "answer": "15"
+  },
+  {
+   "id": "W11",
+   "domain": "math",
+   "concept": "sequences_series",
+   "code": null,
+   "question": "What is 5 + 10 + 15 + ... + 50?",
+   "answer": "275"
+  },
+  {
+   "id": "W12",
+   "domain": "math",
+   "concept": "geometric_series",
+   "code": null,
+   "question": "What is 2 + 4 + 8 + 16 + 32?",
+   "answer": "62"
+  },
+  {
+   "id": "W13",
+   "domain": "math",
+   "concept": "complex_analysis",
+   "code": null,
+   "question": "What is the absolute value |3 + 4i| of the complex number 3 + 4i?",
+   "answer": "5"
+  },
+  {
+   "id": "W14",
+   "domain": "math",
+   "concept": "generating_functions",
+   "code": null,
+   "question": "What is the coefficient of x^2 when (1 + x)^4 is expanded?",
+   "answer": "6"
+  }
+ ],
+ "tasks": {
+  "C01_two_sum": {
+   "domain": "code",
+   "prompt": "Return indices of the two numbers in `nums` that add up to `target`.",
+   "entry": "two_sum",
+   "paths": {
+    "hashmap": {
+     "solution": "def two_sum(nums,target):\n seen={}\n for i,x in enumerate(nums):\n  if target-x in seen:\n   return [seen[target-x],i]\n  seen[x]=i\n",
+     "quality": 0.95,
+     "footprint": [
+      "hashing",
+      "dict",
+      "iteration"
+     ],
+     "desc": "one-pass hash map",
+     "questions": [
+      {
+       "question": "For two_sum([4, 9, 1, 6], 7): what is `seen` just before the function returns?",
+       "answer": "{4: 0, 9: 1, 1: 2}"
+      },
+      {
+       "question": "What does two_sum([1, 2, 3], 100) return?",
+       "answer": "None"
+      }
+     ]
+    },
+    "brute": {
+     "solution": "def two_sum(nums,target):\n n=len(nums)\n for i in range(n):\n  for j in range(i+1,n):\n   if nums[i]+nums[j]==target:\n    return [i,j]\n",
+     "quality": 0.65,
+     "footprint": [
+      "nested_loops",
+      "iteration",
+      "list_basics"
+     ],
+     "desc": "nested loop O(n^2)",
+     "questions": [
+      {
+       "question": "For two_sum([4, 9, 1, 6], 7): how many times is the condition `nums[i]+nums[j]==target` checked?",
+       "answer": "6"
+      },
+      {
+       "question": "What does two_sum([1, 2, 3], 100) return?",
+       "answer": "None"
+      }
+     ]
+    }
+   },
+   "modify": {
+    "instruction": "Return the two numbers themselves as a sorted pair, not their indices.",
+    "tests": "assert two_sum([2,7,11,15],9)==[2,7]\nassert two_sum([3,2,4],6)==[2,4]\n"
+   }
+  },
+  "C10_gcd": {
+   "domain": "code",
+   "prompt": "Return the greatest common divisor of a and b.",
+   "entry": "gcd",
+   "paths": {
+    "euclid": {
+     "solution": "def gcd(a,b):\n if b==0: return a\n return gcd(b,a%b)\n",
+     "quality": 0.95,
+     "footprint": [
+      "recursion",
+      "conditionals"
+     ],
+     "desc": "Euclid recursion",
+     "questions": [
+      {
+       "question": "For gcd(48, 18): how many times is gcd called in total, counting the first call?",
+       "answer": "4"
+      },
+      {
+       "question": "For gcd(18, 48): what are the arguments (a, b) of the second call?",
+       "answer": "48 18"
+      }
+     ]
+    },
+    "loop": {
+     "solution": "def gcd(a,b):\n while b:\n  a,b=b,a%b\n return a\n",
+     "quality": 0.65,
+     "footprint": [
+      "iteration",
+      "variables"
+     ],
+     "desc": "iterative",
+     "questions": [
+      {
+       "question": "For gcd(48, 18): how many times does the loop body run?",
+       "answer": "3"
+      },
+      {
+       "question": "For gcd(18, 48): what are `a` and `b` after the first loop iteration?",
+       "answer": "48 18"
+      }
+     ]
+    }
+   },
+   "modify": {
+    "instruction": "Make the function return the least common multiple (lcm) of a and b instead.",
+    "tests": "assert gcd(12,8)==24\nassert gcd(17,5)==85\nassert gcd(100,10)==100\n"
+   }
+  },
+  "M3_geom": {
+   "domain": "math",
+   "prompt": "Sum the infinite series 1 + 1/2 + 1/4 + 1/8 + ...",
+   "answer": "2",
+   "paths": {
+    "over_derived": {
+     "solution": "Treat f(z)=sum z^k = 1/(1-z) as an analytic function on |z|<1; by analytic continuation and evaluating the residue structure at z=1/2 the series sums to 2.",
+     "quality": 0.95,
+     "footprint": [
+      "complex_analysis",
+      "geometric_series"
+     ],
+     "desc": "complex analysis / analytic continuation",
+     "questions": [
+      {
+       "question": "Using the same idea, what is 1 + 1/3 + 1/9 + 1/27 + ... (forever)?",
+       "answer": "3/2"
+      },
+      {
+       "question": "What is 4 + 2 + 1 + 1/2 + 1/4 + ... (forever)?",
+       "answer": "8"
+      }
+     ]
+    },
+    "elementary": {
+     "solution": "Let S = 1 + 1/2 + 1/4 + ... Then S/2 = 1/2 + 1/4 + ..., so S - S/2 = 1, giving S = 2.",
+     "quality": 0.9,
+     "footprint": [
+      "basic_algebra",
+      "algebraic_manipulation"
+     ],
+     "desc": "subtract the shifted series",
+     "questions": [
+      {
+       "question": "Using the same idea, what is 1 + 1/3 + 1/9 + 1/27 + ... (forever)?",
+       "answer": "3/2"
+      },
+      {
+       "question": "What is 4 + 2 + 1 + 1/2 + 1/4 + ... (forever)?",
+       "answer": "8"
+      }
+     ]
+    }
+   }
+  },
+  "M5_handshakes": {
+   "domain": "math",
+   "prompt": "In a room of 10 people, everyone shakes hands once with everyone else. How many handshakes?",
+   "answer": "45",
+   "paths": {
+    "over_derived": {
+     "solution": "The number of edges of the complete graph K_10 is the x^2 coefficient machinery of the clique polynomial; evaluating the pair-generating function gives 45.",
+     "quality": 0.95,
+     "footprint": [
+      "generating_functions",
+      "combinatorics"
+     ],
+     "desc": "generating functions / graph theory",
+     "questions": [
+      {
+       "question": "At a meeting of 12 people, everyone shakes hands once with everyone else. How many handshakes?",
+       "answer": "66"
+      },
+      {
+       "question": "In a league of 8 teams, every pair of teams plays each other twice. How many games are played?",
+       "answer": "56"
+      }
+     ]
+    },
+    "elementary": {
+     "solution": "Each handshake is a pair of people, so count pairs: C(10,2) = 10x9/2 = 45.",
+     "quality": 0.9,
+     "footprint": [
+      "counting",
+      "arithmetic"
+     ],
+     "desc": "count the pairs",
+     "questions": [
+      {
+       "question": "At a meeting of 12 people, everyone shakes hands once with everyone else. How many handshakes?",
+       "answer": "66"
+      },
+      {
+       "question": "In a league of 8 teams, every pair of teams plays each other twice. How many games are played?",
+       "answer": "56"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "primers": {
+  "hashing": {
+   "text": "Hashing is like quickly finding a word in a dictionary where each page is color-coded by the first letter of the words. Hash maps are like digital dictionaries where you can instantly find any word by its unique code, skipping all the pages.",
+   "source": "Qwen2.5-7B run log: KBA_ours/CP1_novice/C01_two_sum/seed0"
+  },
+  "nested_loops": {
+   "text": "Nested loops are like having one loop inside another, just like putting one letter inside another when you're writing multiple letters in succession. Each inner loop finishes before the outer loop moves on to the next iteration.",
+   "source": "Qwen2.5-7B run log: KBA_ours/CP1_novice/C05_lcs/seed0"
+  },
+  "recursion": {
+   "text": "Recursion is like a loop that calls itself over and over, just like how you might repeatedly fold a letter in half to fit it into smaller envelopes, each time using the result of the previous fold.",
+   "source": "Qwen2.5-7B run log: KBA_ours/CP1_novice/C02_fib/seed0"
+  },
+  "geometric_series": {
+   "text": "A geometric series adds numbers where each term is the previous one multiplied by the same ratio, like 1, 1/2, 1/4, ... When the ratio is between -1 and 1 the terms shrink fast enough that the infinite sum settles on a finite value.",
+   "source": "written for this study"
+  },
+  "complex_analysis": {
+   "text": "Complex analysis studies functions of complex numbers (numbers like 3 + 4i). A function given by an infinite sum can sometimes be rewritten as a simple formula, and that formula can then be evaluated directly at the point you care about.",
+   "source": "written for this study"
+  },
+  "combinatorics": {
+   "text": "Combinatorics is the mathematics of counting arrangements and selections. A key tool is 'n choose k', the number of ways to pick k things out of n when order does not matter, which equals n x (n-1) / 2 for k = 2.",
+   "source": "written for this study"
+  },
+  "generating_functions": {
+   "text": "A generating function packs a whole sequence of numbers into the coefficients of one polynomial or power series, for example (1 + x)^n. Expanding the expression and reading off a coefficient answers a counting question.",
+   "source": "written for this study"
+  },
+  "algebraic_manipulation": {
+   "text": "Algebraic manipulation means rewriting an equation step by step, for example subtracting the same expression from both sides, until the unknown stands alone.",
+   "source": "written for this study"
+  },
+  "sequences_series": {
+   "text": "A sequence is an ordered list of numbers; a series is what you get when you add them up. Many series have a short formula for their sum.",
+   "source": "written for this study"
+  }
+ },
+ "pairs": [
+  [
+   "C01_two_sum",
+   "M3_geom"
+  ],
+  [
+   "C10_gcd",
+   "M5_handshakes"
+  ]
+ ]
+}

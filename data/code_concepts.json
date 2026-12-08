@@ -1,0 +1,24 @@
+{
+  "domain": "programming",
+  "note": "Code-domain concept space for Track B (objective TQS via unit tests, FDR via known-bug localization). Tiers: intro < intermediate < advanced.",
+  "concepts": [
+    {"id": "variables",        "name": "variables & assignment",   "tier": "intro",        "emb": [0.9,0.1,0.0,0.0]},
+    {"id": "iteration",        "name": "loops / iteration",        "tier": "intro",        "emb": [0.85,0.15,0.0,0.0]},
+    {"id": "list_basics",      "name": "lists & indexing",         "tier": "intro",        "emb": [0.8,0.2,0.1,0.0]},
+    {"id": "dict",             "name": "dictionaries",             "tier": "intro",        "emb": [0.75,0.25,0.1,0.0]},
+    {"id": "string_basics",    "name": "string operations",        "tier": "intro",        "emb": [0.8,0.1,0.2,0.0]},
+    {"id": "conditionals",     "name": "conditionals",             "tier": "intro",        "emb": [0.88,0.12,0.0,0.0]},
+    {"id": "nested_loops",     "name": "nested loops",             "tier": "intermediate", "emb": [0.7,0.4,0.0,0.0]},
+    {"id": "comprehension",    "name": "list/dict comprehension",  "tier": "intermediate", "emb": [0.6,0.45,0.15,0.0]},
+    {"id": "hashing",          "name": "hashing / hash maps",      "tier": "intermediate", "emb": [0.55,0.5,0.2,0.0]},
+    {"id": "sorting",          "name": "sorting",                  "tier": "intermediate", "emb": [0.6,0.5,0.1,0.0]},
+    {"id": "two_pointers",     "name": "two-pointer technique",    "tier": "intermediate", "emb": [0.5,0.55,0.1,0.1]},
+    {"id": "stack",            "name": "stack",                    "tier": "intermediate", "emb": [0.5,0.5,0.2,0.1]},
+    {"id": "recursion",        "name": "recursion",                "tier": "intermediate", "emb": [0.45,0.6,0.1,0.2]},
+    {"id": "memoization",      "name": "memoization",              "tier": "advanced",     "emb": [0.35,0.75,0.1,0.4]},
+    {"id": "dynamic_programming","name": "dynamic programming",    "tier": "advanced",     "emb": [0.3,0.8,0.1,0.5]},
+    {"id": "graph_bfs",        "name": "graph BFS",                "tier": "advanced",     "emb": [0.3,0.75,0.2,0.5]},
+    {"id": "regex",            "name": "regular expressions",      "tier": "advanced",     "emb": [0.4,0.6,0.3,0.3]},
+    {"id": "bit_manipulation", "name": "bit manipulation",         "tier": "advanced",     "emb": [0.35,0.7,0.15,0.45]}
+  ]
+}

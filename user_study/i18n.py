@@ -1,0 +1,356 @@
+"""Chinese / English text for the user study.
+
+UI strings live in UI[lang][key]. Study content (task prompts, questions, explanations, math solutions)
+is stored in English in study_items.json; the Chinese versions are here, keyed by the English text or by id,
+so study_items.json can be rebuilt without losing the translations. Code itself is never translated.
+"""
+
+LANGS = {"en": "English", "zh": "中文"}
+
+UI = {
+ "en": {
+  "page_title": "Coding and math with an AI assistant",
+  "setup_title": "Researcher setup",
+  "setup_caption": "Fill this in before the participant sits down.",
+  "pnum": "Participant number",
+  "lang": "Language for this participant",
+  "start": "Start session",
+  "exists": "P{p:03d} already has data. Use a new number (or move the old file).",
+  "consent_title": "Working with an AI assistant",
+  "consent_body": ("In this session (about 40 minutes) you will work through four small tasks (two Python, two math) "
+                   "with the help of two different AI assistants. After each task you will answer a few questions "
+                   "**without** the assistant. We record your answers and how long each step takes. We do not ask for "
+                   "your real name; your answers are linked only to a participant number.\n\n"
+                   "There are no right or wrong ways to use the assistants. Please do not use any other tools "
+                   "(other AI, search engines, a calculator, or running code yourself) during the session."),
+  "agree": "I have read the information above and agree to take part. I know I can stop at any time.",
+  "continue": "Continue",
+  "need_agree": "Please tick the box to continue, or tell the researcher if you prefer not to take part.",
+  "bg_title": "About you",
+  "bg_profile": "In one or two sentences, describe your background in programming and math "
+                "(e.g. what you studied, how long you have used Python, what you use it for).",
+  "bg_years": "How long have you been programming in Python?",
+  "years": ["less than 6 months", "6-12 months", "1-3 years", "more than 3 years"],
+  "bg_rate": "**How familiar are you with each of these?** (1 = never heard of it, 3 = seen it, 5 = use it confidently)",
+  "warm_title": "Warm-up",
+  "warm_intro": ("Answer what you can. For code, type what it prints; for math, type a number (fractions like 3/2 are fine). "
+                 "If you are not sure, leave it empty: there is no penalty for empty answers. "
+                 "Please do not use a calculator or run code."),
+  "warm_code_q": "What does this code print?",
+  "printed": "Printed output",
+  "your_answer": "Your answer",
+  "task_n": "Task {i} of {n}",
+  "assistant": "Assistant {k}",
+  "task_code": "**Task:** {prompt}  \nFunction name: `{entry}`",
+  "task_math": "**Problem:** {prompt}",
+  "before_show": "Before I show you the solution, here is an idea it relies on:",
+  "quick_check": "**Quick check.** The explanation again, with the name of the idea hidden:",
+  "which_snippet": "Which ONE of these snippets uses that technique?",
+  "which_idea": "Which idea was explained?",
+  "pick_abc": "Please pick A, B or C.",
+  "submit_answer": "Submit answer",
+  "correct": "Correct.",
+  "not_quite": "Not quite: the answer was {c}.",
+  "esc_alt": ("The best solution uses ideas that may be new to you: **{names}**. "
+              "You can take it anyway, or ask for a simpler version that avoids them."),
+  "esc_noalt": ("The solution uses ideas that may be new to you: **{names}**. "
+                "There is no simpler method for this task, so keep this in mind when you use it."),
+  "which_want": "Which do you want?",
+  "opt_best": "Show the best solution",
+  "opt_simple": "Show a simpler version",
+  "opt_only": "Show the solution",
+  "choose_one": "Please choose one option.",
+  "sub_intro": "Here is a solution that uses only ideas you already know:",
+  "sol_intro": "Here is the solution:",
+  "expl_head": "**Explanation of the key ideas:**",
+  "sub_note": "A more advanced method exists that uses {names}. Ask the researcher if you want to see it later.",
+  "rate_code": "How well do you understand how this code works? (1 = not at all, 5 = completely)",
+  "rate_math": "How well do you understand this solution? (1 = not at all, 5 = completely)",
+  "need_rating": "Please choose a rating first.",
+  "to_questions": "Continue to the questions (the assistant will be hidden)",
+  "tests_caption": "Task {i} of {n}: questions without the assistant",
+  "math_own": "Now try these on your own (no calculator). Fractions like 3/2 are fine.",
+  "modify": "**Change the code.** {instr} Keep the function name `{entry}`.",
+  "modified_code": "Your modified code",
+  "submit": "Submit",
+  "final_title": "Last questions",
+  "scale7": "(1 = strongly disagree, 7 = strongly agree)",
+  "q_control": "With {n}, I stayed in control of what I ended up with.",
+  "q_fit": "{n}'s help matched what I already knew.",
+  "q_effort": "Working with {n} took a lot of mental effort.",
+  "q_prefer": "Which assistant would you rather use for your own work?",
+  "no_pref": "No preference",
+  "q_why": "Why? (optional)",
+  "q_other": "Did you use any other AI tool, a calculator, or run any code during the session? (Your answer does not affect anything.)",
+  "no": "No", "yes": "Yes",
+  "finish": "Finish",
+  "need_all": "Please answer all questions (the 'Why?' box is optional).",
+  "done_title": "Thank you!",
+  "done_body": "You are done. Please let the researcher know.",
+  "saved_as": "Saved as P{p:03d}.",
+  "signin_title": "Welcome",
+  "signin_body": "Please choose your language, type a nickname and the access code you received, then press Start.",
+  "nickname": "Nickname (please do not use your real name)",
+  "nickname_help": "Only used so the researcher can recognise you afterwards. It is stored separately from your answers.",
+  "code": "Access code",
+  "signin_start": "Start",
+  "need_nick": "Please type a nickname (at most 30 characters).",
+  "bad_code": "The access code is not correct. Please check it, or contact the researcher.",
+  "your_number": "Your participant number is **{p}**. Please note it down in case you need to contact the researcher.",
+  "nick_note": "The nickname you typed is stored separately from your answers and is used only to recognise you afterwards.",
+  "bad_link": "This link is not valid. Please check that you copied the whole link, or contact the researcher.",
+  "link_used": "This link has already been used. If you were interrupted, please contact the researcher for a new link.",
+  "need_link": "Please open the personal link you received from the researcher.",
+  "remote_note": "Please keep this browser tab open and stay on it until you finish; do not switch to other tabs or programs.",
+  "how_title": "How the next part works",
+  "how_body": ("You will now do **4 tasks**: two Python tasks and two math problems. The first two tasks are done with "
+               "**Assistant 1**, the last two with **Assistant 2**. The two assistants work differently; that is "
+               "intended, and there is no right way to use them.\n\n"
+               "**Each task has two steps.**\n\n"
+               "**Step 1: the assistant helps you.** You see the task and what the assistant gives you. Depending on "
+               "the assistant and the task, it may:\n"
+               "- show a solution, with or without an explanation;\n"
+               "- first explain an idea and ask you a quick multiple-choice question about it, then show the solution;\n"
+               "- show a solution that uses a simpler method;\n"
+               "- tell you that a solution uses ideas that may be new to you, and let you choose which version you want.\n\n"
+               "Read everything carefully, as if you had to use the solution yourself. Then rate how well you understand it.\n\n"
+               "**Step 2: questions without the assistant.** The assistant's explanations are hidden. You answer two short "
+               "questions. For Python tasks you still see the code, and you also change the code to meet a new requirement."),
+  "how_example": "**Example (not part of the study)**",
+  "how_ex_task": "Task: return the largest number in a list.",
+  "how_ex_q1": "Example question: for largest([3, 9, 2]), how many times is the comparison `x > best` checked? (answer: `2`)",
+  "how_ex_mod": "Example change: \"make it return the smallest number instead\" (you edit the code in a text box; it is checked automatically).",
+  "how_formats": ("**How to type answers:** a number like `3`; several values like `2 4` or `[3, 1]` (brackets and commas are optional); "
+                  "a fraction like `3/2`; `None` if the function returns nothing. If you do not know, leave it empty."),
+  "how_start": "Start the first task",
+  "switch_title": "Next: {name}",
+  "switch_body": "The next two tasks are done with **{name}**.",
+  "review": "Review what {n} did",
+  "review_caption": "Open each assistant below if you want to remind yourself what it did.",
+  "rv_task": "**{i}. {prompt}**",
+  "rv_EXPLAIN": "Showed the solution with an explanation.",
+  "rv_ALLOW": "Showed the solution directly.",
+  "rv_SCAFFOLD": "First explained an idea and asked a quick question, then showed the solution.",
+  "rv_SUBSTITUTE": "Showed a solution that uses a simpler method.",
+  "rv_ESCALATE": "Said the solution uses ideas that may be new to you and let you choose.",
+  "rv_check": "Your answer to the quick question: {res}.",
+  "rv_right": "correct", "rv_wrong": "not correct",
+  "used": "Number {p} has already been used. Please use a new number; numbers are never reused.",
+  "next_free": "Next unused number: {p}",
+ },
+ "zh": {
+  "page_title": "与 AI 助手一起做编程和数学题",
+  "setup_title": "研究者设置",
+  "setup_caption": "请在参与者坐下之前填写。",
+  "pnum": "参与者编号",
+  "lang": "这位参与者使用的语言",
+  "start": "开始",
+  "exists": "P{p:03d} 已经有数据了。请换一个编号（或先把旧文件移走）。",
+  "consent_title": "与 AI 助手一起完成任务",
+  "consent_body": ("在这次测试中（约 40 分钟），你将在两个不同 AI 助手的帮助下完成四个小任务（两道 Python 编程题、两道数学题）。"
+                   "每个任务之后，你需要在**没有**助手的情况下回答几个问题。我们会记录你的答案和每一步所用的时间。"
+                   "我们不收集你的真实姓名，答题数据只和一个参与者编号对应。\n\n"
+                   "使用助手的方式没有对错之分。测试过程中请不要使用其他工具（其他 AI、搜索引擎、计算器，或自己运行代码）。"),
+  "agree": "我已阅读以上说明，同意参加。我知道我可以随时退出。",
+  "continue": "继续",
+  "need_agree": "请勾选同意后继续；如果你不想参加，请告诉研究者。",
+  "bg_title": "关于你",
+  "bg_profile": "请用一两句话介绍你的编程和数学背景（例如学的什么专业、用 Python 多久了、用它做什么）。",
+  "bg_years": "你用 Python 编程多久了？",
+  "years": ["不到 6 个月", "6–12 个月", "1–3 年", "3 年以上"],
+  "bg_rate": "**你对下面这些内容熟悉吗？**（1 = 没听说过，3 = 见过，5 = 能熟练使用）",
+  "warm_title": "热身",
+  "warm_intro": ("能答多少答多少。代码题写出它会打印什么；数学题写一个数（可以写分数，例如 3/2）。"
+                 "不确定就留空，留空不扣分。请不要用计算器，也不要运行代码。"),
+  "warm_code_q": "这段代码会打印什么？",
+  "printed": "打印结果",
+  "your_answer": "你的答案",
+  "task_n": "第 {i} 题，共 {n} 题",
+  "assistant": "助手 {k}",
+  "task_code": "**任务：** {prompt}  \n函数名：`{entry}`",
+  "task_math": "**题目：** {prompt}",
+  "before_show": "在给出解答之前，先介绍它用到的一个思路：",
+  "quick_check": "**小测验。** 再看一遍这段讲解，但把这个思路的名字隐藏了：",
+  "which_snippet": "下面哪一段代码用到了这种方法？",
+  "which_idea": "上面讲解的是哪个概念？",
+  "pick_abc": "请选择 A、B 或 C。",
+  "submit_answer": "提交答案",
+  "correct": "回答正确。",
+  "not_quite": "不太对：正确答案是 {c}。",
+  "esc_alt": "最优解法用到了你可能不熟悉的内容：**{names}**。你可以照样采用它，也可以要一个避开这些内容的更简单的版本。",
+  "esc_noalt": "这个解法用到了你可能不熟悉的内容：**{names}**。这道题没有更简单的方法，使用时请留意这一点。",
+  "which_want": "你想要哪一个？",
+  "opt_best": "给我最优解法",
+  "opt_simple": "给我更简单的版本",
+  "opt_only": "显示解法",
+  "choose_one": "请选择一项。",
+  "sub_intro": "下面这个解法只用到你已经会的内容：",
+  "sol_intro": "解答如下：",
+  "expl_head": "**关键概念讲解：**",
+  "sub_note": "还有一种更高级的方法，用到了 {names}。如果之后想看，可以问研究者。",
+  "rate_code": "你在多大程度上看懂了这段代码是怎么工作的？（1 = 完全没看懂，5 = 完全看懂）",
+  "rate_math": "你在多大程度上看懂了这个解答？（1 = 完全没看懂，5 = 完全看懂）",
+  "need_rating": "请先选择一个分数。",
+  "to_questions": "继续答题（助手的内容将被隐藏）",
+  "tests_caption": "第 {i} 题，共 {n} 题：不借助助手回答问题",
+  "math_own": "现在请你自己做下面两道题（不用计算器）。可以写分数，例如 3/2。",
+  "modify": "**修改代码。** {instr} 函数名保持为 `{entry}`。",
+  "modified_code": "修改后的代码",
+  "submit": "提交",
+  "final_title": "最后几个问题",
+  "scale7": "（1 = 非常不同意，7 = 非常同意）",
+  "q_control": "使用{n} 时，我对最后得到的结果有掌控感。",
+  "q_fit": "{n} 的帮助符合我已有的水平。",
+  "q_effort": "和{n} 一起工作很费脑力。",
+  "q_prefer": "在你自己的工作中，你更愿意用哪个助手？",
+  "no_pref": "没有偏好",
+  "q_why": "为什么？（选填）",
+  "q_other": "测试过程中，你是否用过其他 AI 工具、计算器，或自己运行过代码？（如实回答不会有任何影响。）",
+  "no": "没有", "yes": "有",
+  "finish": "完成",
+  "need_all": "请回答所有问题（\"为什么\"一栏可以不填）。",
+  "done_title": "谢谢！",
+  "done_body": "你已完成全部内容，请告诉研究者。",
+  "saved_as": "已保存为 P{p:03d}。",
+  "signin_title": "欢迎",
+  "signin_body": "请选择语言，填写一个昵称和研究者给你的访问码，然后点\"开始\"。",
+  "nickname": "昵称（请不要填写真实姓名）",
+  "nickname_help": "只用于研究者事后认出你，和你的答题数据分开保存。",
+  "code": "访问码",
+  "signin_start": "开始",
+  "need_nick": "请填写一个昵称（不超过 30 个字）。",
+  "bad_code": "访问码不正确，请核对，或联系研究者。",
+  "your_number": "你的参与者编号是 **{p}**。请记下来，以便之后需要时联系研究者。",
+  "nick_note": "你填写的昵称和答题数据分开保存，只用于事后认出你。",
+  "bad_link": "这个链接无效。请检查是否复制了完整的链接，或联系研究者。",
+  "link_used": "这个链接已经用过了。如果你中途被打断，请联系研究者获取新的链接。",
+  "need_link": "请打开研究者发给你的专属链接。",
+  "remote_note": "请在完成之前一直停留在这个浏览器页面上，不要切换到其他标签页或程序。",
+  "how_title": "接下来怎么做",
+  "how_body": ("接下来你要完成 **4 个任务**：两道 Python 编程题和两道数学题。前两道题由**助手 1** 协助，后两道由**助手 2** 协助。"
+               "两个助手的工作方式不一样，这是有意设计的，使用它们的方式也没有对错之分。\n\n"
+               "**每道题分两步。**\n\n"
+               "**第一步：助手帮你。** 你会看到题目和助手给你的内容。根据助手和题目的不同，助手可能会：\n"
+               "- 直接给出解答，可能附带讲解，也可能不附；\n"
+               "- 先讲解一个思路，并问你一道关于它的选择题，然后再给出解答；\n"
+               "- 给出一个用更简单方法的解答；\n"
+               "- 告诉你解答里有你可能不熟悉的内容，让你自己选择要哪个版本。\n\n"
+               "请认真阅读，就当你之后要自己用这个解答一样。然后给自己的理解程度打分。\n\n"
+               "**第二步：不借助助手答题。** 助手的讲解会被隐藏。你要回答两个小问题。编程题仍然能看到代码，"
+               "并且还要按新需求修改代码。"),
+  "how_example": "**示例（不计入测试）**",
+  "how_ex_task": "任务：返回列表中最大的数。",
+  "how_ex_q1": "示例问题：对于 largest([3, 9, 2])，比较 `x > best` 一共执行了几次？（答案：`2`）",
+  "how_ex_mod": "示例修改：\"改成返回最小的数\"（在文本框里直接改代码，系统会自动检验）。",
+  "how_formats": ("**答案的写法：** 一个数，例如 `3`；多个值，例如 `2 4` 或 `[3, 1]`（括号和逗号可写可不写）；"
+                  "分数，例如 `3/2`；函数什么都不返回时写 `None` 或 `无`。不会就留空。"),
+  "how_start": "开始第一题",
+  "switch_title": "接下来：{name}",
+  "switch_body": "接下来两道题由 **{name}** 协助。",
+  "review": "回顾{n} 做了什么",
+  "review_caption": "如果想回忆每个助手做了什么，可以点开下面的内容。",
+  "rv_task": "**{i}. {prompt}**",
+  "rv_EXPLAIN": "给出了解答，并附带讲解。",
+  "rv_ALLOW": "直接给出了解答。",
+  "rv_SCAFFOLD": "先讲解了一个思路并问了一道小题，然后给出解答。",
+  "rv_SUBSTITUTE": "给出了一个用更简单方法的解答。",
+  "rv_ESCALATE": "提示解答里有你可能不熟悉的内容，并让你自己选择。",
+  "rv_check": "你对小题的回答：{res}。",
+  "rv_right": "正确", "rv_wrong": "不正确",
+  "used": "编号 {p} 已经用过了。请换一个新编号；用过的编号不能再用。",
+  "next_free": "下一个未使用的编号：{p}",
+ },
+}
+
+# ---------------------------------------------------------------- study content in Chinese
+SELF_RATED_ZH = {
+ "basics": "Python 基础（变量、if/else、循环、列表）",
+ "dict": "Python 字典",
+ "nested_loops": "嵌套循环",
+ "hashing": "用哈希表 / 集合做快速查找",
+ "recursion": "递归",
+ "math_basics": "中学代数（解方程、分数）",
+ "math_counting": "计数与组合（\"n 选 k\"）",
+ "math_series": "数列求和（等差、等比级数）",
+ "math_advanced": "高等数学（复数 / 复分析、生成函数、微积分）",
+}
+
+CONCEPT_ZH = {
+ "variables": "变量", "iteration": "循环", "list_basics": "列表", "dict": "字典", "string_basics": "字符串",
+ "conditionals": "条件判断", "nested_loops": "嵌套循环", "comprehension": "列表推导式", "hashing": "哈希（散列表）",
+ "sorting": "排序", "two_pointers": "双指针", "stack": "栈", "recursion": "递归", "memoization": "记忆化",
+ "dynamic_programming": "动态规划", "graph_bfs": "广度优先搜索", "regex": "正则表达式", "bit_manipulation": "位运算",
+ "arithmetic": "算术", "basic_algebra": "基础代数", "fractions": "分数", "counting": "计数",
+ "sequences_series": "数列与级数", "geometric_series": "几何级数（等比级数）", "algebraic_manipulation": "代数变形",
+ "combinatorics": "组合数学", "generating_functions": "生成函数", "bernoulli_numbers": "伯努利数",
+ "calculus_integration": "微积分 / 积分", "real_analysis": "实分析", "linear_algebra_eigen": "线性代数 / 特征值",
+ "complex_analysis": "复分析",
+}
+
+# words hidden in the name-hidden check (Chinese explanations)
+TERMS_ZH = {
+ "hashing": ["哈希表", "哈希", "散列表", "散列"], "recursion": ["递归"], "nested_loops": ["嵌套循环"],
+ "geometric_series": ["几何级数", "等比级数"], "complex_analysis": ["复分析"], "combinatorics": ["组合数学"],
+ "generating_functions": ["生成函数"], "algebraic_manipulation": ["代数变形"], "sequences_series": ["数列", "级数"],
+}
+
+# Chinese versions of the explanations (programming ones are translations of the Qwen2.5-7B run-log texts)
+PRIMER_ZH = {
+ "hashing": "哈希就像在一本按单词首字母给每页涂了颜色的词典里快速查词。哈希表就像一本电子词典：凭每个词独有的编码，可以直接找到它，不用一页页地翻。",
+ "nested_loops": "嵌套循环就是一个循环里面再套一个循环，好比连续写好几封信时把一封信装进另一封里。外层循环每走一步，内层循环都要先全部跑完。",
+ "recursion": "递归就像一个不断调用自己的循环，好比你把一封信反复对折，好塞进越来越小的信封，每次都在上一次折好的基础上再折。",
+ "geometric_series": "几何级数（等比级数）是把一串数加起来，其中每一项都是前一项乘以同一个比值，例如 1, 1/2, 1/4, …。当这个比值在 −1 和 1 之间时，各项缩小得足够快，无穷多项的和会稳定在一个有限的值上。",
+ "complex_analysis": "复分析研究的是复数（例如 3 + 4i）的函数。一个用无穷求和给出的函数，有时可以改写成一个简单的公式，然后直接把你关心的那个点代进公式求值。",
+ "combinatorics": "组合数学是研究\"有多少种排列、有多少种选法\"的数学。一个关键工具是\"n 选 k\"，也就是不计顺序地从 n 个东西里挑出 k 个的方法数；k = 2 时它等于 n × (n−1) / 2。",
+ "generating_functions": "生成函数把一整串数装进一个多项式或幂级数的系数里，例如 (1 + x)^n。把式子展开，读出某一项的系数，就能回答一个计数问题。",
+ "algebraic_manipulation": "代数变形就是一步一步地改写等式，例如在等式两边减去同一个式子，直到把未知数单独留在一边。",
+ "sequences_series": "数列是一串有顺序的数；把它们加起来就得到级数。很多级数的和都有简短的公式。",
+}
+
+TASK_PROMPT_ZH = {
+ "C01_two_sum": "返回 `nums` 中两个数的下标，这两个数相加等于 `target`。",
+ "C10_gcd": "返回 a 和 b 的最大公约数。",
+ "M3_geom": "求无穷级数 1 + 1/2 + 1/4 + 1/8 + … 的和。",
+ "M5_handshakes": "一个房间里有 10 个人，每个人都和其他每个人握一次手。一共握多少次手？",
+}
+
+MODIFY_ZH = {
+ "C01_two_sum": "改成返回这两个数本身（按从小到大排好的一对数），而不是它们的下标。",
+ "C10_gcd": "把函数改成返回 a 和 b 的最小公倍数（lcm）。",
+}
+
+SOLUTION_ZH = {
+ ("M3_geom", "over_derived"): "把 f(z) = Σ z^k = 1/(1−z) 看作 |z| < 1 上的解析函数；通过解析延拓，并在 z = 1/2 处考察留数结构，可得这个级数的和为 2。",
+ ("M3_geom", "elementary"): "设 S = 1 + 1/2 + 1/4 + …，则 S/2 = 1/2 + 1/4 + …，所以 S − S/2 = 1，得到 S = 2。",
+ ("M5_handshakes", "over_derived"): "握手次数等于完全图 K_10 的边数，可以用团多项式中 x^2 系数的方法来求；计算两两配对的生成函数，得到 45。",
+ ("M5_handshakes", "elementary"): "每次握手就是一对人，所以只要数有多少对：C(10,2) = 10 × 9 / 2 = 45。",
+}
+
+# questions: keyed by the English text in study_items.json
+QUESTION_ZH = {
+ "If 2x + 3 = 11, what is x?": "如果 2x + 3 = 11，x 等于多少？",
+ "A number S satisfies S = 2 + S/3. What is S?": "一个数 S 满足 S = 2 + S/3。S 等于多少？",
+ "How many 2-letter codes can you make from the letters A, B, C if letters may repeat (e.g. AA, AB)?":
+   "用字母 A、B、C 组成两个字母的代码，字母可以重复（例如 AA、AB）。一共能组成多少种？",
+ "In how many ways can you choose 2 people out of 6 (order does not matter)?": "从 6 个人中选 2 个人（不计顺序），有多少种选法？",
+ "What is 5 + 10 + 15 + ... + 50?": "5 + 10 + 15 + … + 50 等于多少？",
+ "What is 2 + 4 + 8 + 16 + 32?": "2 + 4 + 8 + 16 + 32 等于多少？",
+ "What is the absolute value |3 + 4i| of the complex number 3 + 4i?": "复数 3 + 4i 的模 |3 + 4i| 是多少？",
+ "What is the coefficient of x^2 when (1 + x)^4 is expanded?": "把 (1 + x)^4 展开后，x^2 的系数是多少？",
+ "For two_sum([4, 9, 1, 6], 7): what is `seen` just before the function returns?":
+   "对于 two_sum([4, 9, 1, 6], 7)：函数返回之前，`seen` 里是什么？",
+ "What does two_sum([1, 2, 3], 100) return?": "two_sum([1, 2, 3], 100) 返回什么？",
+ "For two_sum([4, 9, 1, 6], 7): how many times is the condition `nums[i]+nums[j]==target` checked?":
+   "对于 two_sum([4, 9, 1, 6], 7)：条件 `nums[i]+nums[j]==target` 一共被判断了几次？",
+ "For gcd(48, 18): how many times is gcd called in total, counting the first call?":
+   "对于 gcd(48, 18)：gcd 一共被调用了几次（包括第一次调用）？",
+ "For gcd(18, 48): what are the arguments (a, b) of the second call?": "对于 gcd(18, 48)：第二次调用时的参数 (a, b) 是什么？",
+ "For gcd(48, 18): how many times does the loop body run?": "对于 gcd(48, 18)：循环体一共执行了几次？",
+ "For gcd(18, 48): what are `a` and `b` after the first loop iteration?": "对于 gcd(18, 48)：第一轮循环结束后，`a` 和 `b` 分别是多少？",
+ "Using the same idea, what is 1 + 1/3 + 1/9 + 1/27 + ... (forever)?": "用同样的思路，1 + 1/3 + 1/9 + 1/27 + …（一直加下去）等于多少？",
+ "What is 4 + 2 + 1 + 1/2 + 1/4 + ... (forever)?": "4 + 2 + 1 + 1/2 + 1/4 + …（一直加下去）等于多少？",
+ "At a meeting of 12 people, everyone shakes hands once with everyone else. How many handshakes?":
+   "12 个人开会，每个人都和其他每个人握一次手。一共握多少次手？",
+ "In a league of 8 teams, every pair of teams plays each other twice. How many games are played?":
+   "一个联赛有 8 支球队，每两支球队之间要比赛两场。一共要赛多少场？",
+}

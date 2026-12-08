@@ -1,0 +1,565 @@
+"""Core logic of the KBA user study (no UI). The UI in app.py only calls these functions.
+
+Condition A ("standard assistant"): best method + an explanation of every non-introductory
+concept it uses (the paper's B3 baseline). Condition K ("KBA"): the paper's estimator and
+controller decide ALLOW / SCAFFOLD / SUBSTITUTE / ESCALATE for this participant. Both
+conditions show the same explanation texts (copied from the paper's run log), so the only
+difference is the gating, the understanding check and the substitution/flag logic.
+"""
+from __future__ import annotations
+import csv, json, os, random, re, subprocess, sys, tempfile, time
+from fractions import Fraction
+from typing import Dict, List
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CODE = os.path.dirname(HERE)
+if CODE not in sys.path:
+    sys.path.insert(0, CODE)
+
+import yaml
+from kba.concept_space import ConceptSpace
+from kba.scorer import FamiliarityScorer, ScorerWeights
+from kba.controller import BoundaryController, ControllerConfig
+from kba.ukm import UKM, Evidence
+from kba.evidence import seed_prior_from_profile
+from kba.check_bank import SNIPPETS, CONFUSABLE, redact
+import i18n
+
+DATA_DIR = os.environ.get("KBA_STUDY_DATA", os.path.join(HERE, "data"))
+
+
+def _setting(name: str):
+    """A setting from the environment, or from Streamlit secrets when the app runs on Streamlit Cloud."""
+    v = os.environ.get(name)
+    if v:
+        return v
+    try:
+        import streamlit as _st
+        return _st.secrets.get(name)
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- cloud storage (Streamlit Cloud + GitHub)
+# On Streamlit Community Cloud the app's own disk is wiped on every restart, so every file the study
+# writes is also stored in a private GitHub repository (DATA_REPO, e.g. "duke/kba-study-data").
+GH_TOKEN = _setting("GITHUB_TOKEN")
+GH_REPO = _setting("DATA_REPO")
+GH_API = os.environ.get("GH_API", "https://api.github.com")
+CLOUD = bool(GH_TOKEN and GH_REPO)
+_SHA: Dict[str, str] = {}
+
+
+def _gh(method: str, path: str, body=None):
+    import urllib.request, urllib.error
+    req = urllib.request.Request(f"{GH_API}/repos/{GH_REPO}/contents/{path}", method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": f"Bearer {GH_TOKEN}", "Accept": "application/vnd.github+json",
+                                          "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "kba-study"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read()
+            return r.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as e:
+        try:
+            return e.code, json.loads(e.read() or b"{}")
+        except ValueError:
+            return e.code, {}
+    except OSError as e:
+        return 0, {"error": str(e)}
+
+
+def gh_create(path: str, text: str) -> bool:
+    """Create a file only if it does not exist yet (used to claim participant numbers). True if created."""
+    import base64
+    code, res = _gh("PUT", path, {"message": f"add {path}", "content": base64.b64encode(text.encode()).decode()})
+    if code in (200, 201):
+        _SHA[path] = res.get("content", {}).get("sha", "")
+        return True
+    return False
+
+
+def gh_write(path: str, text: str, tries: int = 4) -> bool:
+    """Create or overwrite a file."""
+    import base64
+    for _ in range(tries):
+        body = {"message": f"update {path}", "content": base64.b64encode(text.encode()).decode()}
+        if path not in _SHA:
+            code, res = _gh("GET", path)
+            if code == 200 and isinstance(res, dict) and res.get("sha"):
+                _SHA[path] = res["sha"]
+        if path in _SHA:
+            body["sha"] = _SHA[path]
+        code, res = _gh("PUT", path, body)
+        if code in (200, 201):
+            _SHA[path] = res.get("content", {}).get("sha", "")
+            return True
+        _SHA.pop(path, None)          # stale or missing sha: look it up again and retry
+        time.sleep(0.5)
+    return False
+
+
+def gh_list(path: str) -> List[str]:
+    code, res = _gh("GET", path)
+    return [x["name"] for x in res] if code == 200 and isinstance(res, list) else []
+
+
+import queue as _queue, threading as _threading
+_UPLOADS: "_queue.Queue" = _queue.Queue()
+
+
+def _uploader():
+    while True:
+        local, remote = _UPLOADS.get()
+        try:
+            with open(local, encoding="utf-8") as fh:
+                text = fh.read()
+            if not gh_write(remote, text):
+                print(f"[kba] upload failed: {remote}", flush=True)
+        except Exception as e:      # never let the worker die
+            print(f"[kba] upload error {remote}: {e}", flush=True)
+        finally:
+            _UPLOADS.task_done()
+
+
+if CLOUD:
+    _threading.Thread(target=_uploader, daemon=True).start()
+
+
+def mirror(local_path: str, remote_path: str) -> None:
+    """Queue a copy of a local data file to the data repository (in order, in the background)."""
+    if CLOUD:
+        _UPLOADS.put((local_path, remote_path))
+
+
+def flush_uploads(timeout: float = 60.0) -> None:
+    if not CLOUD:
+        return
+    end = time.time() + timeout
+    while _UPLOADS.unfinished_tasks and time.time() < end:
+        time.sleep(0.2)
+ITEMS = json.load(open(os.path.join(HERE, "study_items.json"), encoding="utf-8"))
+CFG = yaml.safe_load(open(os.path.join(CODE, "configs", "realcheck_code.yaml")))   # same scorer/controller settings as the paper (code and math)
+WEIGHTS = ScorerWeights(CFG["scorer"]["alpha_emb"], CFG["scorer"]["beta_prereq"], CFG["scorer"]["gamma_evid"], CFG["scorer"]["bias"])
+CTRL_CFG = ControllerConfig(**CFG["controller"])
+WRITEBACK = CFG["writeback"]
+
+
+def _domain(prefix):
+    cs = ConceptSpace.load(os.path.join(CODE, "data", f"{prefix}_concepts.json"), os.path.join(CODE, "data", f"{prefix}_prereq_edges.json"))
+    sc = FamiliarityScorer(cs, WEIGHTS)
+    return {"cs": cs, "scorer": sc, "controller": BoundaryController(cs, sc, CTRL_CFG)}
+
+
+DOM = {"code": _domain("code"), "math": _domain("math")}
+CS = DOM["code"]["cs"]          # kept for backwards compatibility
+
+# background self-ratings: (label shown, key, domain). Some keys stand for a group of concepts (GROUPS).
+SELF_RATED = [("Python basics (variables, if/else, loops, lists)", "basics", "code"),
+              ("Python dictionaries", "dict", "code"), ("Nested loops", "nested_loops", "code"),
+              ("Hash maps / sets for fast lookup", "hashing", "code"), ("Recursion", "recursion", "code"),
+              ("School algebra (solving equations, fractions)", "math_basics", "math"),
+              ("Counting and combinations ('n choose k')", "math_counting", "math"),
+              ("Sums of sequences (arithmetic and geometric series)", "math_series", "math"),
+              ("Advanced math (complex numbers/analysis, generating functions, calculus)", "math_advanced", "math")]
+GROUPS = {"basics": ["variables", "conditionals", "iteration", "list_basics"],
+          "math_basics": ["arithmetic", "basic_algebra", "fractions"],
+          "math_counting": ["counting", "combinatorics"],
+          "math_series": ["sequences_series", "geometric_series"],
+          "math_advanced": ["complex_analysis", "generating_functions", "calculus_integration", "bernoulli_numbers",
+                            "real_analysis", "linear_algebra_eigen"]}
+WARMUP_STRENGTH = 2.65     # = the paper's strongest corpus observation (2.5 x 1 + 0.15): one targeted item answered right or wrong
+SELF_STRENGTH = 0.6        # same scale as the paper's declared-profile prior
+
+
+def domain_of_task(tid: str) -> str:
+    return ITEMS["tasks"][tid]["domain"]
+
+
+def concept_name(cid: str, domain: str = None, lang: str = "en") -> str:
+    if lang == "zh" and cid in i18n.CONCEPT_ZH:
+        return i18n.CONCEPT_ZH[cid]
+    for d in ([domain] if domain else ["code", "math"]):
+        if cid in DOM[d]["cs"].concepts:
+            return DOM[d]["cs"].concepts[cid].name
+    return cid
+
+
+# ------------------------------------------------------------------ assignment
+def assignment(pnum: int) -> Dict:
+    """Counterbalancing over 4 cells: which condition comes first x which task pair goes with it.
+    Each pair holds one programming and one math task."""
+    order = ["A", "K"] if pnum % 2 == 1 else ["K", "A"]
+    pairs = ITEMS["pairs"] if (pnum // 2) % 2 == 0 else ITEMS["pairs"][::-1]
+    blocks = [{"condition": order[0], "tasks": pairs[0]}, {"condition": order[1], "tasks": pairs[1]}]
+    names = {order[0]: "Assistant 1", order[1]: "Assistant 2"}
+    return {"pnum": pnum, "blocks": blocks, "names": names}
+
+
+# ------------------------------------------------------------------ grading
+def _tokens(s: str) -> List[str]:
+    return re.findall(r"[A-Za-z0-9_\-\.]+", str(s).replace("'", "").replace('"', ""))
+
+
+def _number(s: str):
+    s = str(s).strip().replace(" ", "").replace(",", ".")
+    try:
+        return Fraction(s)
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+NONE_WORDS = {"none", "null", "无", "空", "没有", "不返回", "没有返回值"}
+
+
+def grade(answer: str, key: str) -> bool:
+    if str(key).strip() == "None":
+        return str(answer).strip().lower() in NONE_WORDS
+    a_num, k_num = _number(answer), _number(key)
+    if k_num is not None and a_num is not None:
+        return abs(float(a_num) - float(k_num)) < 1e-6
+    a = _tokens(answer)
+    return bool(a) and [t.lower() for t in a] == [t.lower() for t in _tokens(key)]
+
+
+# ------------------------------------------------------------------ user model
+def _targets(key: str, domain: str) -> List[str]:
+    cids = GROUPS.get(key, [key])
+    return [c for c in cids if c in DOM[domain]["cs"].concepts]
+
+
+def build_ukm(profile_text: str, ratings: Dict[str, int], warm_answers: Dict[str, str]):
+    """One UKM per domain from (i) the free-text profile, (ii) self-ratings 1-5, (iii) the warm-up answers."""
+    ukms = {}
+    # the profile prior matches concept names in the text; add the English name of any Chinese term found
+    text = profile_text or ""
+    extra = [cid.replace("_", " ") for cid, zh in i18n.CONCEPT_ZH.items()
+             if any(w and w in text for w in [zh.split("（")[0]] + i18n.TERMS_ZH.get(cid, []))]
+    text = text + " " + " ".join(extra)
+    for d in DOM:
+        u = UKM(); seed_prior_from_profile(u, DOM[d]["cs"], text); ukms[d] = u
+    dom_of = {key: d for _, key, d in SELF_RATED}
+    for key, r in ratings.items():
+        if r and r != 3:
+            d = dom_of[key]
+            for c in _targets(key, d):
+                ukms[d].update(Evidence(c, +1 if r > 3 else -1, SELF_STRENGTH * abs(r - 3) / 2, "self_rating"))
+    used = []
+    for w in ITEMS["warmup"]:
+        ok = grade(warm_answers.get(w["id"], ""), w["answer"])
+        for c in _targets(w["concept"], w["domain"]):
+            ukms[w["domain"]].update(Evidence(c, +1 if ok else -1, WARMUP_STRENGTH, "warmup"))
+        used.append({"id": w["id"], "concept": w["concept"], "correct": ok})
+    return ukms, used
+
+
+def snapshot(ukms) -> Dict:
+    return {d: u.snapshot() for d, u in ukms.items()}
+
+
+def f_values(ukm: UKM, cids, domain: str) -> Dict[str, float]:
+    return {c: round(DOM[domain]["scorer"].score(c, ukm), 4) for c in cids}
+
+
+# ------------------------------------------------------------------ delivery
+def _task_for_controller(tid: str) -> Dict:
+    t = ITEMS["tasks"][tid]
+    return {"id": tid, "prompt": t["prompt"], "ownership": [],
+            "paths": [{"id": pid, "quality": p["quality"], "footprint": p["footprint"], "solution": p["solution"]}
+                      for pid, p in t["paths"].items()]}
+
+
+def best_path(tid: str) -> str:
+    paths = ITEMS["tasks"][tid]["paths"]
+    return max(paths, key=lambda pid: paths[pid]["quality"])
+
+
+def _tier(cid, d):
+    return DOM[d]["cs"].concepts[cid].tier
+
+
+def plan_delivery(condition: str, tid: str, ukms) -> Dict:
+    """What the assistant shows for this task. Returns a JSON-serialisable plan."""
+    t = ITEMS["tasks"][tid]; d = t["domain"]; ukm = ukms[d]; sc = DOM[d]["scorer"]
+    if condition == "A":
+        pid = best_path(tid)
+        expl = [c for c in t["paths"][pid]["footprint"] if _tier(c, d) != "intro" and c in ITEMS["primers"]]
+        return {"condition": "A", "domain": d, "action": "EXPLAIN", "path": pid, "explain": expl, "scaffold": [],
+                "flag": [], "alt_path": None, "f": {pid: f_values(ukm, t["paths"][pid]["footprint"], d)}}
+    v = DOM[d]["controller"].decide(_task_for_controller(tid), ukm)
+    plan = {"condition": "K", "domain": d, "action": v.action, "path": v.chosen_path_id, "explain": [],
+            "scaffold": [c for c in (v.scaffold_concepts or []) if c in ITEMS["primers"]],
+            "flag": [], "alt_path": None,
+            "f": {pid: f_values(ukm, p["footprint"], d) for pid, p in t["paths"].items()},
+            "rationale": {k: v.rationale.get(k) for k in ("why", "hops", "preferred_path") if k in v.rationale}}
+    if v.action == "ESCALATE":
+        fp = t["paths"][v.chosen_path_id]["footprint"]
+        plan["flag"] = [c for c in fp if sc.score(c, ukm) < CTRL_CFG.tau_high]
+
+        def min_f(pid):           # offer a simpler version only if another method is closer to the boundary
+            return min(sc.score(c, ukm) for c in t["paths"][pid]["footprint"])
+        others = [pid for pid in t["paths"] if pid != v.chosen_path_id and min_f(pid) > min_f(v.chosen_path_id)]
+        plan["alt_path"] = max(others, key=min_f) if others else None
+    if v.action == "SUBSTITUTE":
+        plan["alt_path"] = best_path(tid)     # the more advanced method, mentioned to the participant
+    return plan
+
+
+def primer_text(cid: str, lang: str = "en") -> str:
+    return i18n.PRIMER_ZH[cid] if lang == "zh" and cid in i18n.PRIMER_ZH else ITEMS["primers"][cid]["text"]
+
+
+def _hide_name(text: str, cid: str, d: str, lang: str = "en") -> str:
+    if lang == "zh":
+        out = text
+        for w in sorted(i18n.TERMS_ZH.get(cid, []) + [i18n.CONCEPT_ZH.get(cid, cid).split("（")[0]], key=len, reverse=True):
+            out = out.replace(w, "这种方法" if d == "code" else "这个概念")
+        return out
+    if d == "code":
+        return redact(text, cid, CS)
+    out = text
+    for w in sorted({concept_name(cid, d), cid.replace("_", " ")}, key=len, reverse=True):
+        out = re.sub(re.escape(w), "this idea", out, flags=re.I)
+    return out
+
+
+def make_check(cid: str, pnum: int, d: str = "code", lang: str = "en") -> Dict:
+    """Understanding check after a scaffold.
+    Programming: the paper's application check (name-hidden explanation -> pick the snippet that uses it).
+    Math: name-hidden explanation -> pick the idea's name (there is no snippet bank for math)."""
+    rng = random.Random(f"app-{cid}-{pnum}")
+    text = _hide_name(primer_text(cid, lang), cid, d, lang)
+    if d == "code" and cid in SNIPPETS:
+        pool = [o for o in SNIPPETS if o != cid and o in CS.concepts and o not in CONFUSABLE.get(cid, [])]
+        ids = [cid] + rng.sample(pool, 2); rng.shuffle(ids)
+        return {"concept": cid, "kind": "snippet", "primer_redacted": text,
+                "options": [{"label": "ABC"[i], "code": SNIPPETS[c], "concept": c} for i, c in enumerate(ids)],
+                "correct": "ABC"[ids.index(cid)]}
+    pool = [o for o in DOM[d]["cs"].concepts if o != cid and _tier(o, d) != "intro"]
+    ids = [cid] + rng.sample(pool, 2); rng.shuffle(ids)
+    return {"concept": cid, "kind": "name", "primer_redacted": text,
+            "options": [{"label": "ABC"[i], "text": concept_name(c, d, lang), "concept": c} for i, c in enumerate(ids)],
+            "correct": "ABC"[ids.index(cid)]}
+
+
+def write_back(ukms, d: str, cid: str) -> None:
+    ukms[d].write_back(cid, WRITEBACK["mastery_on_scaffold"], WRITEBACK["uncertainty_on_scaffold"])
+
+
+# ------------------------------------------------------------------ modification task
+# Participant code runs on the researcher's computer, so it is checked and run in a restricted way:
+#  1. a syntax check that allows only plain Python (no import, no file access, no dunder tricks);
+#  2. execution in a separate process with a small whitelist of built-in functions and a time limit.
+BLOCKED_NAMES = {"open", "exec", "eval", "compile", "__import__", "globals", "locals", "vars", "getattr",
+                 "setattr", "delattr", "input", "breakpoint", "help", "exit", "quit", "memoryview", "type",
+                 "object", "super", "classmethod", "staticmethod", "property", "dir", "id"}
+SAFE_BUILTINS = ["abs", "all", "any", "bool", "chr", "dict", "divmod", "enumerate", "filter", "float",
+                 "frozenset", "hash", "int", "isinstance", "iter", "len", "list", "map", "max", "min", "next",
+                 "ord", "pow", "print", "range", "reversed", "round", "set", "slice", "sorted", "str", "sum",
+                 "tuple", "zip", "AssertionError", "Exception", "IndexError", "KeyError", "StopIteration",
+                 "TypeError", "ValueError", "ZeroDivisionError", "RecursionError"]
+RUNNER = r"""
+import builtins, json, sys
+sys.setrecursionlimit(3000)
+job = json.loads(sys.stdin.read())
+safe = {k: getattr(builtins, k) for k in job["builtins"]}
+env = {"__builtins__": safe, "__name__": "__participant__"}
+exec(compile(job["code"], "<participant>", "exec"), env)
+exec(compile(job["test"], "<test>", "exec"), env)
+"""
+
+
+def check_code(code: str):
+    """Return None if the code may be run, else a short reason."""
+    import ast
+    if code is None or len(code) > 4000:
+        return "too long"
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as e:
+        return f"syntax error: {e.msg}"
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            return "import is not allowed"
+        if isinstance(node, (ast.Global, ast.Nonlocal, ast.AsyncFunctionDef, ast.Await, ast.ClassDef)):
+            return f"{type(node).__name__} is not allowed"
+        if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+            return "attributes starting with _ are not allowed"
+        if isinstance(node, ast.Name) and (node.id in BLOCKED_NAMES or node.id.startswith("__")):
+            return f"'{node.id}' is not allowed"
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and "__" in node.value:
+            return "strings containing __ are not allowed"
+    return None
+
+
+def run_tests(code: str, tests: str, timeout: float = 5.0) -> Dict:
+    lines = [l for l in tests.splitlines() if l.strip()]
+    why = check_code(code)
+    if why:
+        return {"passed": 0, "total": len(lines), "rejected": why}
+    passed = 0
+    for l in lines:
+        job = json.dumps({"code": code, "test": l, "builtins": SAFE_BUILTINS})
+        try:
+            r = subprocess.run([sys.executable, "-I", "-c", RUNNER], input=job, capture_output=True,
+                               text=True, timeout=timeout)
+            passed += int(r.returncode == 0)
+        except subprocess.TimeoutExpired:
+            pass
+    return {"passed": passed, "total": len(lines)}
+
+
+# ------------------------------------------------------------------ personal links (remote mode)
+REMOTE = str(_setting("KBA_REMOTE") or "") == "1" or CLOUD
+
+
+def _secret() -> bytes:
+    if _setting("LINK_SECRET"):
+        return str(_setting("LINK_SECRET")).encode()
+    os.makedirs(DATA_DIR, exist_ok=True)
+    path = os.path.join(DATA_DIR, "link_secret.txt")
+    if not os.path.exists(path):
+        import secrets
+        open(path, "w").write(secrets.token_hex(16))
+    return open(path).read().strip().encode()
+
+
+def link_token(pnum: int, lang: str) -> str:
+    import hashlib, hmac
+    return hmac.new(_secret(), f"{pnum}|{lang}".encode(), hashlib.sha256).hexdigest()[:10]
+
+
+def check_link(p: str, lang: str, k: str):
+    """Return the participant number if the link is genuine, else None."""
+    import hmac
+    if not (p and p.isdigit() and lang in ("en", "zh") and k):
+        return None
+    return int(p) if hmac.compare_digest(link_token(int(p), lang), k) else None
+
+
+# ------------------------------------------------------------------ logging
+def log_path(pnum: int) -> str:
+    os.makedirs(DATA_DIR, exist_ok=True)
+    return os.path.join(DATA_DIR, f"P{pnum:03d}.jsonl")
+
+
+def used_ids() -> set:
+    """Every participant number ever started: the registry file plus any data file present.
+    The registry is append-only, so a number stays used even if its data file is moved away."""
+    os.makedirs(DATA_DIR, exist_ok=True)
+    ids = set()
+    reg = os.path.join(DATA_DIR, "used_ids.txt")
+    if os.path.exists(reg):
+        ids |= {int(x) for x in open(reg, encoding="utf-8").read().split() if x.strip().isdigit()}
+    for f in os.listdir(DATA_DIR):
+        m = re.fullmatch(r"P(\d+)\.jsonl", f)
+        if m:
+            ids.add(int(m.group(1)))
+    claim_dir = os.path.join(DATA_DIR, "ids")
+    if os.path.isdir(claim_dir):
+        ids |= {int(f) for f in os.listdir(claim_dir) if f.isdigit()}
+    if CLOUD:
+        ids |= {int(f) for f in gh_list("ids") if f.isdigit()}
+    return ids
+
+
+def allocate_id(start: int = 1, stop: int = 900) -> int:
+    """Give the next free participant number, safely even if two people start at the same moment:
+    each number is claimed by creating data/ids/<n> exclusively, so only one session can get it."""
+    claim_dir = os.path.join(DATA_DIR, "ids")
+    os.makedirs(claim_dir, exist_ok=True)
+    used = used_ids()
+    for n in range(start, stop):
+        if n in used:
+            continue
+        if CLOUD:                      # the data repository decides: only one session can create ids/<n>
+            if gh_create(f"ids/{n}", time.strftime("%Y-%m-%d %H:%M:%S")):
+                register_id(n)
+                return n
+            continue
+        try:
+            fd = os.open(os.path.join(claim_dir, str(n)), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(fd)
+        except FileExistsError:
+            continue
+        register_id(n)
+        return n
+    raise RuntimeError("no free participant number left")
+
+
+def access_code() -> str:
+    """Short code the researcher gives participants together with the study address."""
+    if _setting("ACCESS_CODE"):
+        return str(_setting("ACCESS_CODE")).strip().upper()
+    os.makedirs(DATA_DIR, exist_ok=True)
+    path = os.path.join(DATA_DIR, "access_code.txt")
+    if not os.path.exists(path):
+        import secrets
+        alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+        open(path, "w").write("".join(secrets.choice(alphabet) for _ in range(6)))
+    return open(path).read().strip()
+
+
+def save_nickname(pnum: int, nickname: str) -> None:
+    """Nicknames are kept apart from the study data, only so the researcher can reach / pay people."""
+    path = os.path.join(DATA_DIR, "nicknames.csv")
+    new = not os.path.exists(path)
+    with open(path, "a", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        if new:
+            w.writerow(["participant", "nickname", "time"])
+        w.writerow([pnum, nickname, time.strftime("%Y-%m-%d %H:%M")])
+    if CLOUD:
+        gh_write(f"nicknames/P{pnum:03d}.txt", f"{pnum},{nickname},{time.strftime('%Y-%m-%d %H:%M')}\n")
+
+
+def register_id(pnum: int) -> None:
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(os.path.join(DATA_DIR, "used_ids.txt"), "a", encoding="utf-8") as fh:
+        fh.write(f"{pnum}\n")
+    if CLOUD and str(pnum) not in gh_list("ids"):
+        gh_create(f"ids/{pnum}", time.strftime("%Y-%m-%d %H:%M:%S"))
+
+
+def next_free(start: int = 1, stop: int = 900) -> int:
+    used = used_ids()
+    return next((n for n in range(start, stop) if n not in used), stop)
+
+
+def log(pnum: int, event: str, **payload) -> None:
+    rec = {"t": round(time.time(), 3), "event": event, **payload}
+    with open(log_path(pnum), "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    mirror(log_path(pnum), f"P{pnum:03d}.jsonl")
+
+
+TASK_FIELDS = ["pnum", "lang", "block", "condition", "assistant", "domain", "task", "action", "path", "best_path", "n_scaffold",
+               "check_pass", "self_rating", "q1_correct", "q2_correct", "q_score", "mod_passed", "mod_total",
+               "mod_pass", "t_assistant_s", "t_tests_s", "away_n", "away_s", "via_link"]
+
+
+def save_task_row(row: Dict) -> None:
+    path = os.path.join(DATA_DIR, "tasks.csv")
+    if os.path.exists(path):        # an older file with different columns is set aside, not mixed in
+        with open(path, encoding="utf-8") as fh:
+            header = fh.readline().strip().split(",")
+        if header != TASK_FIELDS:
+            os.replace(path, os.path.join(DATA_DIR, f"tasks_oldformat_{int(time.time())}.csv"))
+    new = not os.path.exists(path)
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(path, "a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=TASK_FIELDS, extrasaction="ignore")
+        if new:
+            w.writeheader()
+        w.writerow(row)
+    # one small table per participant as well, so separate sessions never write to the same file
+    per = os.path.join(DATA_DIR, "tasks")
+    os.makedirs(per, exist_ok=True)
+    pfile = os.path.join(per, f"P{int(row['pnum']):03d}.csv")
+    pnew = not os.path.exists(pfile)
+    with open(pfile, "a", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=TASK_FIELDS, extrasaction="ignore")
+        if pnew:
+            w.writeheader()
+        w.writerow(row)
+    mirror(pfile, f"tasks/P{int(row['pnum']):03d}.csv")

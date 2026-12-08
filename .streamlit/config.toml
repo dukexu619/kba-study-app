@@ -1,0 +1,11 @@
+# Study settings: hide the developer toolbar from participants, no telemetry, no auto-opened editor tools.
+[client]
+toolbarMode = "viewer"
+showErrorDetails = false
+
+[server]
+headless = false
+runOnSave = false
+
+[browser]
+gatherUsageStats = false

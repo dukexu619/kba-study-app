@@ -1,0 +1,43 @@
+run_name: realcheck_code
+seed: 0
+out_dir: runs
+llm:
+  backend: openai
+  base_url: http://localhost:8001/v1
+  user_base_url: http://localhost:8002/v1
+  judge_base_url: ''
+  api_key: EMPTY
+  agent_model: Qwen/Qwen2.5-7B-Instruct
+  user_model: microsoft/Phi-3.5-mini-instruct
+  judge_model: Qwen/Qwen2.5-7B-Instruct
+  temperature_agent: 0.7
+  temperature_user: 0.7
+  temperature_judge: 0.0
+  max_tokens: 512
+scorer:
+  alpha_emb: 1.2
+  beta_prereq: 2.0
+  gamma_evid: 3.0
+  bias: -2.2
+controller:
+  tau_high: 0.7
+  tau_low: 0.35
+  substitute_utility_budget: 0.12
+  max_scaffold_hops: 2
+writeback:
+  mastery_on_scaffold: 0.4
+  uncertainty_on_scaffold: 0.3
+experiment:
+  conditions:
+  - B0_vanilla
+  - KBA_ours
+  - KBA_cold
+  - KBA_oracle
+  - B6_population
+  - KBA_no_sub
+  personas: all
+  tasks: all
+  seeds:
+  - 0
+  - 1
+  - 2

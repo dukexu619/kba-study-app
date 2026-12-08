@@ -1,0 +1,160 @@
+{
+  "domain": "mathematics",
+  "note": "Math-domain concept space. A 'simple problem' has an elementary in-boundary method and an over-derived advanced method giving the SAME answer; the controller SUBSTITUTEs the elementary one for users outside the advanced concept. Tiers: intro < intermediate < advanced.",
+  "concepts": [
+    {
+      "id": "arithmetic",
+      "name": "arithmetic",
+      "tier": "intro",
+      "emb": [
+        0.9,
+        0.2,
+        0.0,
+        0.1
+      ]
+    },
+    {
+      "id": "basic_algebra",
+      "name": "basic algebra",
+      "tier": "intro",
+      "emb": [
+        0.9,
+        0.2,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "id": "fractions",
+      "name": "fractions",
+      "tier": "intro",
+      "emb": [
+        0.85,
+        0.1,
+        0.1,
+        0.0
+      ]
+    },
+    {
+      "id": "counting",
+      "name": "counting",
+      "tier": "intro",
+      "emb": [
+        0.3,
+        0.1,
+        0.0,
+        0.8
+      ]
+    },
+    {
+      "id": "sequences_series",
+      "name": "sequences & series",
+      "tier": "intermediate",
+      "emb": [
+        0.3,
+        0.9,
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "id": "geometric_series",
+      "name": "geometric series",
+      "tier": "intermediate",
+      "emb": [
+        0.3,
+        0.85,
+        0.2,
+        0.1
+      ]
+    },
+    {
+      "id": "algebraic_manipulation",
+      "name": "algebraic manipulation",
+      "tier": "intermediate",
+      "emb": [
+        0.85,
+        0.3,
+        0.2,
+        0.1
+      ]
+    },
+    {
+      "id": "combinatorics",
+      "name": "combinatorics",
+      "tier": "intermediate",
+      "emb": [
+        0.2,
+        0.2,
+        0.0,
+        0.9
+      ]
+    },
+    {
+      "id": "generating_functions",
+      "name": "generating functions",
+      "tier": "advanced",
+      "emb": [
+        0.4,
+        0.7,
+        0.3,
+        0.7
+      ]
+    },
+    {
+      "id": "bernoulli_numbers",
+      "name": "Bernoulli numbers",
+      "tier": "advanced",
+      "emb": [
+        0.4,
+        0.85,
+        0.4,
+        0.2
+      ]
+    },
+    {
+      "id": "calculus_integration",
+      "name": "calculus / integration",
+      "tier": "advanced",
+      "emb": [
+        0.3,
+        0.3,
+        0.9,
+        0.1
+      ]
+    },
+    {
+      "id": "real_analysis",
+      "name": "real analysis",
+      "tier": "advanced",
+      "emb": [
+        0.3,
+        0.5,
+        0.85,
+        0.1
+      ]
+    },
+    {
+      "id": "linear_algebra_eigen",
+      "name": "linear algebra / eigenvalues",
+      "tier": "advanced",
+      "emb": [
+        0.5,
+        0.4,
+        0.3,
+        0.7
+      ]
+    },
+    {
+      "id": "complex_analysis",
+      "name": "complex analysis",
+      "tier": "advanced",
+      "emb": [
+        0.3,
+        0.4,
+        0.9,
+        0.3
+      ]
+    }
+  ]
+}

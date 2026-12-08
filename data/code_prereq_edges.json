@@ -1,0 +1,11 @@
+{
+  "note": "[A,B] = A prerequisite for B. Acyclic.",
+  "edges": [
+    ["variables","iteration"], ["variables","conditionals"], ["iteration","nested_loops"],
+    ["list_basics","comprehension"], ["iteration","comprehension"], ["dict","hashing"],
+    ["list_basics","sorting"], ["list_basics","two_pointers"], ["list_basics","stack"],
+    ["iteration","recursion"], ["recursion","memoization"], ["memoization","dynamic_programming"],
+    ["dict","graph_bfs"], ["recursion","graph_bfs"], ["string_basics","regex"],
+    ["variables","bit_manipulation"]
+  ]
+}
