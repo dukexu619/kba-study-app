@@ -4,7 +4,7 @@ toolbarMode = "viewer"
 showErrorDetails = false
 
 [server]
-headless = false
+headless = true
 runOnSave = false
 
 [browser]
