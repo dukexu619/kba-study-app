@@ -171,6 +171,29 @@ def focus_tracker():
     components.html(FOCUS_JS, height=0)
 
 
+SCROLL_JS = """<script>
+(function () {   // view: %s
+  const d = window.parent.document;
+  const top = () => {
+    for (const sel of ['[data-testid="stMain"]', '[data-testid="stAppViewContainer"]', 'section.main']) {
+      const el = d.querySelector(sel);
+      if (el) { el.scrollTop = 0; }
+    }
+    window.parent.scrollTo(0, 0);
+  };
+  top(); setTimeout(top, 150); setTimeout(top, 600);
+})();
+</script>"""
+
+
+def scroll_to_top():
+    """Back to the top of the page whenever a new page or a new explanation is shown (Streamlit keeps the scroll
+    position on a rerun). The component only runs again when the view changes, not on every rerun."""
+    import streamlit.components.v1 as components
+    view = f"{ss.step}|{ss.get('task_i')}|{ss.get('check_i')}|{(ss.get('cur') or {}).get('escalate_choice')}"
+    components.html(SCROLL_JS % view, height=0)
+
+
 def focus_field(form_key):
     """Hidden field inside a form: the page script fills in how often / how long the participant left the page."""
     return st.text_input("kba_focus", key=f"focus_{form_key}", label_visibility="collapsed")
@@ -214,6 +237,7 @@ if "step" not in ss:
     ss.step = "setup"
 if ss.step not in ("setup",):
     focus_tracker()
+    scroll_to_top()
 
 def get_query_params():
     """Read ?p=..&lang=..&k=.. in a way that works across Streamlit versions."""
