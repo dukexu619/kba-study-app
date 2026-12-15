@@ -1,63 +1,48 @@
 {
+ "version": 2,
  "warmup": [
   {
    "id": "W00",
    "domain": "code",
-   "concept": "basics",
-   "code": "total = 0\nfor x in [4, 7, 1, 8]:\n    if x % 2 == 0:\n        total += x\nprint(total)",
+   "concept": "variables",
+   "code": "x = 3\ny = x + 4\nprint(y)",
    "question": "What does this code print?",
-   "answer": "12"
+   "answer": "7"
   },
   {
    "id": "W01",
    "domain": "code",
-   "concept": "dict",
-   "code": "d = {'x': 1}\nd['y'] = d['x'] + 2\nd['x'] = 5\nprint(sum(d.values()))",
+   "concept": "conditionals",
+   "code": "t = 25\nif t > 30:\n    print('hot')\nelse:\n    print('ok')",
    "question": "What does this code print?",
-   "answer": "8"
+   "answer": "ok"
   },
   {
    "id": "W02",
    "domain": "code",
-   "concept": "nested_loops",
-   "code": "c = 0\nfor i in range(3):\n    for j in range(i, 3):\n        c += 1\nprint(c)",
+   "concept": "iteration",
+   "code": "n = 0\nfor x in [5, 6, 7]:\n    n = n + 1\nprint(n)",
    "question": "What does this code print?",
-   "answer": "6"
+   "answer": "3"
   },
   {
    "id": "W03",
    "domain": "code",
-   "concept": "hashing",
-   "code": "need = {}\nnums = [2, 7, 4, 5]\nfor i, x in enumerate(nums):\n    need[9 - x] = i\nprint(need.get(5))",
+   "concept": "list_basics",
+   "code": "a = [10, 20, 30]\nprint(a[1])",
    "question": "What does this code print?",
-   "answer": "2"
+   "answer": "20"
   },
   {
    "id": "W04",
    "domain": "code",
-   "concept": "hashing",
-   "code": "seen = set()\ndups = []\nfor x in [3, 1, 3, 2, 1]:\n    if x in seen:\n        dups.append(x)\n    seen.add(x)\nprint(dups)",
+   "concept": "comprehension",
+   "code": "print([x * 2 for x in [1, 2, 3]])",
    "question": "What does this code print?",
-   "answer": "[3, 1]"
+   "answer": "[2, 4, 6]"
   },
   {
    "id": "W05",
-   "domain": "code",
-   "concept": "recursion",
-   "code": "def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\nprint(f(4))",
-   "question": "What does this code print?",
-   "answer": "10"
-  },
-  {
-   "id": "W06",
-   "domain": "code",
-   "concept": "recursion",
-   "code": "def g(s):\n    if len(s) <= 1:\n        return s\n    return g(s[1:]) + s[0]\nprint(g('abc'))",
-   "question": "What does this code print?",
-   "answer": "cba"
-  },
-  {
-   "id": "W07",
    "domain": "math",
    "concept": "math_basics",
    "code": null,
@@ -65,7 +50,7 @@
    "answer": "4"
   },
   {
-   "id": "W08",
+   "id": "W06",
    "domain": "math",
    "concept": "algebraic_manipulation",
    "code": null,
@@ -73,7 +58,7 @@
    "answer": "3"
   },
   {
-   "id": "W09",
+   "id": "W07",
    "domain": "math",
    "concept": "counting",
    "code": null,
@@ -81,7 +66,7 @@
    "answer": "9"
   },
   {
-   "id": "W10",
+   "id": "W08",
    "domain": "math",
    "concept": "combinatorics",
    "code": null,
@@ -89,7 +74,7 @@
    "answer": "15"
   },
   {
-   "id": "W11",
+   "id": "W09",
    "domain": "math",
    "concept": "sequences_series",
    "code": null,
@@ -97,7 +82,7 @@
    "answer": "275"
   },
   {
-   "id": "W12",
+   "id": "W10",
    "domain": "math",
    "concept": "geometric_series",
    "code": null,
@@ -105,7 +90,7 @@
    "answer": "62"
   },
   {
-   "id": "W13",
+   "id": "W11",
    "domain": "math",
    "concept": "complex_analysis",
    "code": null,
@@ -113,7 +98,7 @@
    "answer": "5"
   },
   {
-   "id": "W14",
+   "id": "W12",
    "domain": "math",
    "concept": "generating_functions",
    "code": null,
@@ -122,105 +107,199 @@
   }
  ],
  "tasks": {
-  "C01_two_sum": {
+  "N1_count_pass": {
    "domain": "code",
-   "prompt": "Return indices of the two numbers in `nums` that add up to `target`.",
-   "entry": "two_sum",
+   "prompt": "Count how many scores in the list `scores` are 60 or higher (a pass).",
+   "entry": "count_pass",
    "paths": {
-    "hashmap": {
-     "solution": "def two_sum(nums,target):\n seen={}\n for i,x in enumerate(nums):\n  if target-x in seen:\n   return [seen[target-x],i]\n  seen[x]=i\n",
+    "comprehension": {
+     "solution": "def count_pass(scores):\n    # keep every score that is 60 or higher, then count how many were kept\n    return len([s for s in scores if s >= 60])\n",
+     "solution_zh": "def count_pass(scores):\n    # 把所有大于等于 60 的分数挑出来，再数一共挑出了几个\n    return len([s for s in scores if s >= 60])\n",
      "quality": 0.95,
      "footprint": [
-      "hashing",
-      "dict",
-      "iteration"
-     ],
-     "desc": "one-pass hash map",
-     "questions": [
-      {
-       "question": "For two_sum([4, 9, 1, 6], 7): what is `seen` just before the function returns?",
-       "answer": "{4: 0, 9: 1, 1: 2}"
-      },
-      {
-       "question": "What does two_sum([1, 2, 3], 100) return?",
-       "answer": "None"
-      }
-     ]
-    },
-    "brute": {
-     "solution": "def two_sum(nums,target):\n n=len(nums)\n for i in range(n):\n  for j in range(i+1,n):\n   if nums[i]+nums[j]==target:\n    return [i,j]\n",
-     "quality": 0.65,
-     "footprint": [
-      "nested_loops",
-      "iteration",
-      "list_basics"
-     ],
-     "desc": "nested loop O(n^2)",
-     "questions": [
-      {
-       "question": "For two_sum([4, 9, 1, 6], 7): how many times is the condition `nums[i]+nums[j]==target` checked?",
-       "answer": "6"
-      },
-      {
-       "question": "What does two_sum([1, 2, 3], 100) return?",
-       "answer": "None"
-      }
-     ]
-    }
-   },
-   "modify": {
-    "instruction": "Return the two numbers themselves as a sorted pair, not their indices.",
-    "tests": "assert two_sum([2,7,11,15],9)==[2,7]\nassert two_sum([3,2,4],6)==[2,4]\n"
-   }
-  },
-  "C10_gcd": {
-   "domain": "code",
-   "prompt": "Return the greatest common divisor of a and b.",
-   "entry": "gcd",
-   "paths": {
-    "euclid": {
-     "solution": "def gcd(a,b):\n if b==0: return a\n return gcd(b,a%b)\n",
-     "quality": 0.95,
-     "footprint": [
-      "recursion",
+      "list_basics",
+      "comprehension",
       "conditionals"
      ],
-     "desc": "Euclid recursion",
+     "desc": "one-line list comprehension, then len",
      "questions": [
       {
-       "question": "For gcd(48, 18): how many times is gcd called in total, counting the first call?",
-       "answer": "4"
+       "question": "What does count_pass([55, 60, 90]) return?",
+       "answer": "2"
       },
       {
-       "question": "For gcd(18, 48): what are the arguments (a, b) of the second call?",
-       "answer": "48 18"
+       "question": "For count_pass([70, 40, 80]): what is the list that is built inside, before len counts it?",
+       "answer": "[70, 80]"
       }
-     ]
+     ],
+     "mc": {
+      "question": "To count scores of 50 or higher instead of 60 or higher, what should you change?",
+      "options": [
+       {
+        "label": "A",
+        "text": "`len(...)` → `len(...) - 10`"
+       },
+       {
+        "label": "B",
+        "text": "`for s in scores` → `for s in scores[50:]`"
+       },
+       {
+        "label": "C",
+        "text": "`s >= 60` → `s >= 50`"
+       },
+       {
+        "label": "D",
+        "text": "Nothing: it already counts scores of 50 and higher"
+       }
+      ],
+      "answer": "C"
+     }
     },
     "loop": {
-     "solution": "def gcd(a,b):\n while b:\n  a,b=b,a%b\n return a\n",
-     "quality": 0.65,
+     "solution": "def count_pass(scores):\n    count = 0                 # start counting from 0\n    for s in scores:          # look at each score in turn\n        if s >= 60:           # is this score a pass?\n            count = count + 1 # yes: add 1 to the count\n    return count              # give back the number of passes\n",
+     "solution_zh": "def count_pass(scores):\n    count = 0                 # 计数从 0 开始\n    for s in scores:          # 依次看每一个分数\n        if s >= 60:           # 这个分数及格吗？\n            count = count + 1 # 及格：计数加 1\n    return count              # 返回及格的人数\n",
+     "quality": 0.85,
      "footprint": [
+      "variables",
+      "list_basics",
       "iteration",
-      "variables"
+      "conditionals"
      ],
-     "desc": "iterative",
+     "desc": "for loop with an if and a counter",
      "questions": [
       {
-       "question": "For gcd(48, 18): how many times does the loop body run?",
-       "answer": "3"
+       "question": "What does count_pass([55, 60, 90]) return?",
+       "answer": "2"
       },
       {
-       "question": "For gcd(18, 48): what are `a` and `b` after the first loop iteration?",
-       "answer": "48 18"
+       "question": "For count_pass([70, 40, 80]): what is the value of count right after the loop has looked at 40?",
+       "answer": "1"
       }
-     ]
+     ],
+     "mc": {
+      "question": "To count scores of 50 or higher instead of 60 or higher, what should you change?",
+      "options": [
+       {
+        "label": "A",
+        "text": "`count = 0` → `count = 50`"
+       },
+       {
+        "label": "B",
+        "text": "`if s >= 60:` → `if s >= 50:`"
+       },
+       {
+        "label": "C",
+        "text": "`count = count + 1` → `count = count + 50`"
+       },
+       {
+        "label": "D",
+        "text": "Nothing: it already counts scores of 50 and higher"
+       }
+      ],
+      "answer": "B"
+     }
     }
    },
-   "modify": {
-    "instruction": "Make the function return the least common multiple (lcm) of a and b instead.",
-    "tests": "assert gcd(12,8)==24\nassert gcd(17,5)==85\nassert gcd(100,10)==100\n"
-   }
+   "ownership": [
+    "maintain_code"
+   ]
+  },
+  "N2_cheap_prices": {
+   "domain": "code",
+   "prompt": "Return a new list with only the prices in `prices` that are below 100.",
+   "entry": "cheap",
+   "paths": {
+    "comprehension": {
+     "solution": "def cheap(prices):\n    # keep every price that is below 100, in a new list\n    return [p for p in prices if p < 100]\n",
+     "solution_zh": "def cheap(prices):\n    # 把所有低于 100 的价格挑出来，放进一个新列表\n    return [p for p in prices if p < 100]\n",
+     "quality": 0.95,
+     "footprint": [
+      "list_basics",
+      "comprehension",
+      "conditionals"
+     ],
+     "desc": "one-line list comprehension",
+     "questions": [
+      {
+       "question": "What does cheap([120, 80, 99, 100]) return?",
+       "answer": "[80, 99]"
+      },
+      {
+       "question": "What does cheap([100, 5, 101]) return?",
+       "answer": "[5]"
+      }
+     ],
+     "mc": {
+      "question": "To also keep prices that are exactly 100, what should you change?",
+      "options": [
+       {
+        "label": "A",
+        "text": "`[p for p in prices ...]` → `[p + 1 for p in prices ...]`"
+       },
+       {
+        "label": "B",
+        "text": "`p < 100` → `p > 100`"
+       },
+       {
+        "label": "C",
+        "text": "Nothing: 100 is already kept"
+       },
+       {
+        "label": "D",
+        "text": "`p < 100` → `p <= 100`"
+       }
+      ],
+      "answer": "D"
+     }
+    },
+    "loop": {
+     "solution": "def cheap(prices):\n    result = []               # start with an empty list\n    for p in prices:          # look at each price in turn\n        if p < 100:           # is this price below 100?\n            result.append(p)  # yes: add it to the end of result\n    return result             # give back the list of cheap prices\n",
+     "solution_zh": "def cheap(prices):\n    result = []               # 先准备一个空列表\n    for p in prices:          # 依次看每一个价格\n        if p < 100:           # 这个价格低于 100 吗？\n            result.append(p)  # 是：把它加到 result 的末尾\n    return result             # 返回挑出来的便宜价格\n",
+     "quality": 0.85,
+     "footprint": [
+      "variables",
+      "list_basics",
+      "iteration",
+      "conditionals"
+     ],
+     "desc": "for loop with an if and append",
+     "questions": [
+      {
+       "question": "What does cheap([120, 80, 99, 100]) return?",
+       "answer": "[80, 99]"
+      },
+      {
+       "question": "For cheap([150, 20, 60]): what is in result right after the loop has looked at 20?",
+       "answer": "[20]"
+      }
+     ],
+     "mc": {
+      "question": "To also keep prices that are exactly 100, what should you change?",
+      "options": [
+       {
+        "label": "A",
+        "text": "`result = []` → `result = [100]`"
+       },
+       {
+        "label": "B",
+        "text": "`if p < 100:` → `if p > 100:`"
+       },
+       {
+        "label": "C",
+        "text": "`if p < 100:` → `if p <= 100:`"
+       },
+       {
+        "label": "D",
+        "text": "Nothing: 100 is already kept"
+       }
+      ],
+      "answer": "C"
+     }
+    }
+   },
+   "ownership": [
+    "maintain_code"
+   ]
   },
   "M3_geom": {
    "domain": "math",
@@ -314,17 +393,120 @@
   }
  },
  "primers": {
-  "hashing": {
-   "text": "Hashing is like quickly finding a word in a dictionary where each page is color-coded by the first letter of the words. Hash maps are like digital dictionaries where you can instantly find any word by its unique code, skipping all the pages.",
-   "source": "Qwen2.5-7B run log: KBA_ours/CP1_novice/C01_two_sum/seed0"
+  "variables": {
+   "text": "A variable is a name that stores a value, like a labelled box. `count = 0` puts 0 into the box called count. `count = count + 1` takes what is in the box, adds 1, and puts the result back in the same box.",
+   "example": "count = 0\ncount = count + 1\nprint(count)   # prints 1",
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "After `x = 5` and then `x = x + 2`, what is stored in x?",
+    "options": [
+     {
+      "label": "A",
+      "text": "7"
+     },
+     {
+      "label": "B",
+      "text": "2"
+     },
+     {
+      "label": "C",
+      "text": "5"
+     }
+    ],
+    "answer": "A"
+   }
   },
-  "nested_loops": {
-   "text": "Nested loops are like having one loop inside another, just like putting one letter inside another when you're writing multiple letters in succession. Each inner loop finishes before the outer loop moves on to the next iteration.",
-   "source": "Qwen2.5-7B run log: KBA_ours/CP1_novice/C05_lcs/seed0"
+  "list_basics": {
+   "text": "A list holds several values in order, written in square brackets: `scores = [70, 40, 90]`. `len(scores)` tells how many values it holds (here 3). `[]` is an empty list, and `result.append(x)` adds x to the end of the list called result.",
+   "example": "a = []\na.append(5)\na.append(8)\nprint(a)        # prints [5, 8]\nprint(len(a))   # prints 2",
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "After `a = [4]` and then `a.append(9)`, what is a?",
+    "options": [
+     {
+      "label": "A",
+      "text": "[13]"
+     },
+     {
+      "label": "B",
+      "text": "[4, 9]"
+     },
+     {
+      "label": "C",
+      "text": "[9, 4]"
+     }
+    ],
+    "answer": "B"
+   }
   },
-  "recursion": {
-   "text": "Recursion is like a loop that calls itself over and over, just like how you might repeatedly fold a letter in half to fit it into smaller envelopes, each time using the result of the previous fold.",
-   "source": "Qwen2.5-7B run log: KBA_ours/CP1_novice/C02_fib/seed0"
+  "iteration": {
+   "text": "A for loop repeats the indented lines once for every item in a list. In `for s in scores:`, the name s first takes the first item and the indented lines run; then s takes the second item and they run again; and so on until every item has had its turn.",
+   "example": "for s in [70, 40, 90]:\n    print(s)   # prints 70, then 40, then 90",
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "How many times do the indented lines run in `for s in [3, 8, 1, 6]:`?",
+    "options": [
+     {
+      "label": "A",
+      "text": "4"
+     },
+     {
+      "label": "B",
+      "text": "1"
+     },
+     {
+      "label": "C",
+      "text": "3"
+     }
+    ],
+    "answer": "A"
+   }
+  },
+  "conditionals": {
+   "text": "An if statement runs its indented lines only when the condition after `if` is true. `if s >= 60:` means \"if s is 60 or more\". `>=` means \"greater than or equal to\", `<` means \"less than\", and `<=` means \"less than or equal to\".",
+   "example": "s = 75\nif s >= 60:\n    print('pass')   # runs, because 75 >= 60 is true",
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "With s = 59, does the indented line under `if s >= 60:` run?",
+    "options": [
+     {
+      "label": "A",
+      "text": "No"
+     },
+     {
+      "label": "B",
+      "text": "Yes"
+     },
+     {
+      "label": "C",
+      "text": "Only sometimes"
+     }
+    ],
+    "answer": "A"
+   }
+  },
+  "comprehension": {
+   "text": "A list comprehension builds a new list in one line. `[s for s in scores if s >= 60]` means: go through scores one item at a time, and keep each s for which s >= 60. It does the same job as a for loop with an if and append, written shorter.",
+   "example": "scores = [70, 40, 90]\nprint([s for s in scores if s >= 60])   # prints [70, 90]",
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "What is `[x for x in [1, 5, 9] if x > 3]`?",
+    "options": [
+     {
+      "label": "A",
+      "text": "[5, 9]"
+     },
+     {
+      "label": "B",
+      "text": "[1, 5, 9]"
+     },
+     {
+      "label": "C",
+      "text": "[1]"
+     }
+    ],
+    "answer": "A"
+   }
   },
   "geometric_series": {
    "text": "A geometric series adds numbers where each term is the previous one multiplied by the same ratio, like 1, 1/2, 1/4, ... When the ratio is between -1 and 1 the terms shrink fast enough that the infinite sum settles on a finite value.",
@@ -353,11 +535,11 @@
  },
  "pairs": [
   [
-   "C01_two_sum",
+   "N1_count_pass",
    "M3_geom"
   ],
   [
-   "C10_gcd",
+   "N2_cheap_prices",
    "M5_handshakes"
   ]
  ]

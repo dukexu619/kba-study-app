@@ -17,7 +17,7 @@ UI = {
   "start": "Start session",
   "exists": "P{p:03d} already has data. Use a new number (or move the old file).",
   "consent_title": "Working with an AI assistant",
-  "consent_body": ("In this session (about 40 minutes) you will work through four small tasks (two Python, two math) "
+  "consent_body": ("In this session (about 30-40 minutes) you will work through four small tasks (two Python, two math) "
                    "with the help of two different AI assistants. After each task you will answer a few questions "
                    "**without** the assistant. We record your answers and how long each step takes. We do not ask for "
                    "your real name; your answers are linked only to a participant number.\n\n"
@@ -30,12 +30,15 @@ UI = {
   "bg_profile": "In one or two sentences, describe your background in programming and math "
                 "(e.g. what you studied, how long you have used Python, what you use it for).",
   "bg_years": "How long have you been programming in Python?",
-  "years": ["less than 6 months", "6-12 months", "1-3 years", "more than 3 years"],
-  "bg_rate": "**How familiar are you with each of these?** (1 = never heard of it, 3 = seen it, 5 = use it confidently)",
+  "years": ["I have never programmed", "less than 6 months", "6-12 months", "1-3 years", "more than 3 years"],
+  "bg_rate": ("**How familiar are you with each of these?**  \n1 = never learned it, 2 = only heard of it, 3 = have seen or tried it, "
+              "4 = can use it with a little help, 5 = use it confidently on my own.  \nIf you have never programmed, choose 1 for the Python items."),
   "warm_title": "Warm-up",
-  "warm_intro": ("Answer what you can. For code, type what it prints; for math, type a number (fractions like 3/2 are fine). "
-                 "If you are not sure, leave it empty: there is no penalty for empty answers. "
+  "warm_intro": ("This helps the assistants know where you stand; it is not a test of you. For code, type what it prints; "
+                 "for math, type a number (fractions like 3/2 are fine). If you do not know, tick **I don't know** and move on: "
+                 "that is useful information too. The last math questions are hard on purpose; most people do not know them. "
                  "Please do not use a calculator or run code."),
+  "dont_know": "I don't know",
   "warm_code_q": "What does this code print?",
   "printed": "Printed output",
   "your_answer": "Your answer",
@@ -45,6 +48,9 @@ UI = {
   "task_math": "**Problem:** {prompt}",
   "before_show": "Before I show you the solution, here is an idea it relies on:",
   "quick_check": "**Quick check.** The explanation again, with the name of the idea hidden:",
+  "quick_check2": "**Quick check** (to see whether the explanation was clear):",
+  "example": "Example:",
+  "teach_progress": "Explanation {i} of {n}",
   "which_snippet": "Which ONE of these snippets uses that technique?",
   "which_idea": "Which idea was explained?",
   "pick_abc": "Please pick A, B or C.",
@@ -59,6 +65,9 @@ UI = {
   "opt_best": "Show the best solution",
   "opt_simple": "Show a simpler version",
   "opt_only": "Show the solution",
+  "opt_teach": "First explain the basics I need, then show the solution",
+  "esc_teach": ("The solution uses ideas that may be new to you: **{names}**. I can explain them step by step first, "
+                "starting from the most basic one, or show you a solution right away."),
   "choose_one": "Please choose one option.",
   "sub_intro": "Here is a solution that uses only ideas you already know:",
   "sol_intro": "Here is the solution:",
@@ -70,6 +79,9 @@ UI = {
   "to_questions": "Continue to the questions (the assistant will be hidden)",
   "tests_caption": "Task {i} of {n}: questions without the assistant",
   "math_own": "Now try these on your own (no calculator). Fractions like 3/2 are fine.",
+  "code_own": "Answer these about the code above. Lists can be typed like `[80, 99]` or `80 99`.",
+  "mc_pick": "Pick one",
+  "need_mc": "Please pick an option for the last question (or the one you think is most likely).",
   "modify": "**Change the code.** {instr} Keep the function name `{entry}`.",
   "modified_code": "Your modified code",
   "submit": "Submit",
@@ -114,14 +126,16 @@ UI = {
                "- show a solution that uses a simpler method;\n"
                "- tell you that a solution uses ideas that may be new to you, and let you choose which version you want.\n\n"
                "Read everything carefully, as if you had to use the solution yourself. Then rate how well you understand it.\n\n"
-               "**Step 2: questions without the assistant.** The assistant's explanations are hidden. You answer two short "
-               "questions. For Python tasks you still see the code, and you also change the code to meet a new requirement."),
+               "**Step 2: questions without the assistant.** The assistant's explanations are hidden. You answer a few short "
+               "questions. For Python tasks you still see the code: two questions ask what it returns, and one multiple-choice "
+               "question asks which line to change for a new requirement. No programming experience is needed: the assistants "
+               "will help you."),
   "how_example": "**Example (not part of the study)**",
   "how_ex_task": "Task: return the largest number in a list.",
   "how_ex_q1": "Example question: for largest([3, 9, 2]), how many times is the comparison `x > best` checked? (answer: `2`)",
-  "how_ex_mod": "Example change: \"make it return the smallest number instead\" (you edit the code in a text box; it is checked automatically).",
-  "how_formats": ("**How to type answers:** a number like `3`; several values like `2 4` or `[3, 1]` (brackets and commas are optional); "
-                  "a fraction like `3/2`; `None` if the function returns nothing. If you do not know, leave it empty."),
+  "how_ex_mod": "Example multiple-choice question: \"To return the smallest number instead, what should you change?\" (you pick one of four options).",
+  "how_formats": ("**How to type answers:** a number like `3`; a list like `[80, 99]` or `80 99` (brackets and commas are optional); "
+                  "a fraction like `3/2`. If you do not know, leave it empty."),
   "how_start": "Start the first task",
   "switch_title": "Next: {name}",
   "switch_body": "The next two tasks are done with **{name}**.",
@@ -137,6 +151,14 @@ UI = {
   "rv_right": "correct", "rv_wrong": "not correct",
   "used": "Number {p} has already been used. Please use a new number; numbers are never reused.",
   "next_free": "Next unused number: {p}",
+  "resume_q": ("Someone already started a session with this nickname (participant number {p}, {ago} ago). "
+               "If that was you, you can continue where you stopped."),
+  "resume_yes": "Continue where I stopped (number {p})",
+  "resume_no": "Start a new session",
+  "resumed": "Welcome back: you continue where you stopped.",
+  "already_done": "This session is already finished. Thank you!",
+  "ago_min": "{n} min", "ago_h": "{n} h",
+  "reload_note": "If the page reloads or you lose the connection, open the same address again: you will continue where you stopped.",
  },
  "zh": {
   "page_title": "与 AI 助手一起做编程和数学题",
@@ -147,7 +169,7 @@ UI = {
   "start": "开始",
   "exists": "P{p:03d} 已经有数据了。请换一个编号（或先把旧文件移走）。",
   "consent_title": "与 AI 助手一起完成任务",
-  "consent_body": ("在这次测试中（约 40 分钟），你将在两个不同 AI 助手的帮助下完成四个小任务（两道 Python 编程题、两道数学题）。"
+  "consent_body": ("在这次测试中（约 30–40 分钟），你将在两个不同 AI 助手的帮助下完成四个小任务（两道 Python 编程题、两道数学题）。"
                    "每个任务之后，你需要在**没有**助手的情况下回答几个问题。我们会记录你的答案和每一步所用的时间。"
                    "我们不收集你的真实姓名，答题数据只和一个参与者编号对应。\n\n"
                    "使用助手的方式没有对错之分。测试过程中请不要使用其他工具（其他 AI、搜索引擎、计算器，或自己运行代码）。"),
@@ -157,11 +179,14 @@ UI = {
   "bg_title": "关于你",
   "bg_profile": "请用一两句话介绍你的编程和数学背景（例如学的什么专业、用 Python 多久了、用它做什么）。",
   "bg_years": "你用 Python 编程多久了？",
-  "years": ["不到 6 个月", "6–12 个月", "1–3 年", "3 年以上"],
-  "bg_rate": "**你对下面这些内容熟悉吗？**（1 = 没听说过，3 = 见过，5 = 能熟练使用）",
+  "years": ["从没编过程", "不到 6 个月", "6–12 个月", "1–3 年", "3 年以上"],
+  "bg_rate": ("**你对下面这些内容熟悉吗？**  \n1 = 没学过，2 = 只听说过，3 = 见过或试过，4 = 有人提示就会用，5 = 能独立熟练使用。  \n"
+              "如果你从没编过程，Python 相关的几项请选 1。"),
   "warm_title": "热身",
-  "warm_intro": ("能答多少答多少。代码题写出它会打印什么；数学题写一个数（可以写分数，例如 3/2）。"
-                 "不确定就留空，留空不扣分。请不要用计算器，也不要运行代码。"),
+  "warm_intro": ("这部分是为了让助手了解你的基础，不是考试。代码题写出它会打印什么；数学题写一个数（可以写分数，例如 3/2）。"
+                 "不会的题勾选 **我不会** 就行，这同样是有用的信息。最后几道数学题故意出得很难，大多数人都不会。"
+                 "请不要用计算器，也不要运行代码。"),
+  "dont_know": "我不会",
   "warm_code_q": "这段代码会打印什么？",
   "printed": "打印结果",
   "your_answer": "你的答案",
@@ -171,6 +196,9 @@ UI = {
   "task_math": "**题目：** {prompt}",
   "before_show": "在给出解答之前，先介绍它用到的一个思路：",
   "quick_check": "**小测验。** 再看一遍这段讲解，但把这个思路的名字隐藏了：",
+  "quick_check2": "**小测验**（看看讲解是否讲清楚了）：",
+  "example": "例子：",
+  "teach_progress": "第 {i} 个讲解，共 {n} 个",
   "which_snippet": "下面哪一段代码用到了这种方法？",
   "which_idea": "上面讲解的是哪个概念？",
   "pick_abc": "请选择 A、B 或 C。",
@@ -183,6 +211,8 @@ UI = {
   "opt_best": "给我最优解法",
   "opt_simple": "给我更简单的版本",
   "opt_only": "显示解法",
+  "opt_teach": "先给我讲需要的基础知识，再给我看解法",
+  "esc_teach": "这个解法用到了你可能不熟悉的内容：**{names}**。我可以先从最基础的开始一步步讲给你听，也可以直接给你看解法。",
   "choose_one": "请选择一项。",
   "sub_intro": "下面这个解法只用到你已经会的内容：",
   "sol_intro": "解答如下：",
@@ -194,6 +224,9 @@ UI = {
   "to_questions": "继续答题（助手的内容将被隐藏）",
   "tests_caption": "第 {i} 题，共 {n} 题：不借助助手回答问题",
   "math_own": "现在请你自己做下面两道题（不用计算器）。可以写分数，例如 3/2。",
+  "code_own": "请根据上面的代码回答下列问题。列表可以写成 `[80, 99]` 或 `80 99`。",
+  "mc_pick": "请选一项",
+  "need_mc": "最后一题请选一个选项（不确定就选你觉得最可能的）。",
   "modify": "**修改代码。** {instr} 函数名保持为 `{entry}`。",
   "modified_code": "修改后的代码",
   "submit": "提交",
@@ -236,14 +269,14 @@ UI = {
                "- 给出一个用更简单方法的解答；\n"
                "- 告诉你解答里有你可能不熟悉的内容，让你自己选择要哪个版本。\n\n"
                "请认真阅读，就当你之后要自己用这个解答一样。然后给自己的理解程度打分。\n\n"
-               "**第二步：不借助助手答题。** 助手的讲解会被隐藏。你要回答两个小问题。编程题仍然能看到代码，"
-               "并且还要按新需求修改代码。"),
+               "**第二步：不借助助手答题。** 助手的讲解会被隐藏。你要回答几个小问题。编程题仍然能看到代码："
+               "两道题问代码返回什么，一道选择题问按新要求应该改哪一行。不需要编程经验，助手会帮你。"),
   "how_example": "**示例（不计入测试）**",
   "how_ex_task": "任务：返回列表中最大的数。",
   "how_ex_q1": "示例问题：对于 largest([3, 9, 2])，比较 `x > best` 一共执行了几次？（答案：`2`）",
-  "how_ex_mod": "示例修改：\"改成返回最小的数\"（在文本框里直接改代码，系统会自动检验）。",
-  "how_formats": ("**答案的写法：** 一个数，例如 `3`；多个值，例如 `2 4` 或 `[3, 1]`（括号和逗号可写可不写）；"
-                  "分数，例如 `3/2`；函数什么都不返回时写 `None` 或 `无`。不会就留空。"),
+  "how_ex_mod": "示例选择题：\"要改成返回最小的数，应该怎么改？\"（从四个选项中选一个）。",
+  "how_formats": ("**答案的写法：** 一个数，例如 `3`；列表，例如 `[80, 99]` 或 `80 99`（括号和逗号可写可不写）；"
+                  "分数，例如 `3/2`。不会就留空。"),
   "how_start": "开始第一题",
   "switch_title": "接下来：{name}",
   "switch_body": "接下来两道题由 **{name}** 协助。",
@@ -259,16 +292,20 @@ UI = {
   "rv_right": "正确", "rv_wrong": "不正确",
   "used": "编号 {p} 已经用过了。请换一个新编号；用过的编号不能再用。",
   "next_free": "下一个未使用的编号：{p}",
+  "resume_q": "这个昵称之前已经开始过一次测试（参与者编号 {p}，{ago}前）。如果那是你，可以接着上次的进度继续。",
+  "resume_yes": "接着上次继续（编号 {p}）",
+  "resume_no": "重新开始",
+  "resumed": "欢迎回来：你将接着上次停下的地方继续。",
+  "already_done": "这次测试已经完成了，谢谢！",
+  "ago_min": "{n} 分钟", "ago_h": "{n} 小时",
+  "reload_note": "如果页面刷新或断线，重新打开同一个网址即可，会接着上次的进度继续。",
  },
 }
 
 # ---------------------------------------------------------------- study content in Chinese
 SELF_RATED_ZH = {
- "basics": "Python 基础（变量、if/else、循环、列表）",
- "dict": "Python 字典",
- "nested_loops": "嵌套循环",
- "hashing": "用哈希表 / 集合做快速查找",
- "recursion": "递归",
+ "basics": "Python 基础（变量、if/else、for 循环、列表）",
+ "comprehension": "Python 列表推导式，例如 [x for x in a if x > 0]",
  "math_basics": "中学代数（解方程、分数）",
  "math_counting": "计数与组合（\"n 选 k\"）",
  "math_series": "数列求和（等差、等比级数）",
@@ -296,6 +333,16 @@ TERMS_ZH = {
 
 # Chinese versions of the explanations (programming ones are translations of the Qwen2.5-7B run-log texts)
 PRIMER_ZH = {
+ "variables": "变量就是一个存放数值的名字，像一个贴了标签的盒子。`count = 0` 把 0 放进名叫 count 的盒子里。"
+              "`count = count + 1` 的意思是：取出盒子里原来的数，加 1，再把结果放回同一个盒子。",
+ "list_basics": "列表按顺序存放多个值，用方括号写：`scores = [70, 40, 90]`。`len(scores)` 告诉你里面有几个值（这里是 3 个）。"
+                "`[]` 是一个空列表；`result.append(x)` 把 x 加到名叫 result 的列表末尾。",
+ "iteration": "for 循环会对列表里的每一项，把缩进的那几行各执行一遍。在 `for s in scores:` 里，s 先取列表的第一项，"
+              "执行缩进的几行；然后 s 取第二项，再执行一遍；依此类推，直到每一项都轮过一次。",
+ "conditionals": "if 语句只有在 `if` 后面的条件成立时，才执行缩进的那几行。`if s >= 60:` 的意思是\"如果 s 大于或等于 60\"。"
+                 "`>=` 表示\"大于或等于\"，`<` 表示\"小于\"，`<=` 表示\"小于或等于\"。",
+ "comprehension": "列表推导式用一行代码生成一个新列表。`[s for s in scores if s >= 60]` 的意思是：把 scores 里的数一个一个拿出来看，"
+                  "凡是满足 s >= 60 的就留下。它和\"for 循环 + if + append\"做的是同一件事，只是写得更短。",
  "hashing": "哈希就像在一本按单词首字母给每页涂了颜色的词典里快速查词。哈希表就像一本电子词典：凭每个词独有的编码，可以直接找到它，不用一页页地翻。",
  "nested_loops": "嵌套循环就是一个循环里面再套一个循环，好比连续写好几封信时把一封信装进另一封里。外层循环每走一步，内层循环都要先全部跑完。",
  "recursion": "递归就像一个不断调用自己的循环，好比你把一封信反复对折，好塞进越来越小的信封，每次都在上一次折好的基础上再折。",
@@ -307,7 +354,18 @@ PRIMER_ZH = {
  "sequences_series": "数列是一串有顺序的数；把它们加起来就得到级数。很多级数的和都有简短的公式。",
 }
 
+# the example code of each programming explanation, with Chinese comments
+EXAMPLE_ZH = {
+ "variables": "count = 0\ncount = count + 1\nprint(count)   # 打印 1",
+ "list_basics": "a = []\na.append(5)\na.append(8)\nprint(a)        # 打印 [5, 8]\nprint(len(a))   # 打印 2",
+ "iteration": "for s in [70, 40, 90]:\n    print(s)   # 依次打印 70、40、90",
+ "conditionals": "s = 75\nif s >= 60:\n    print('pass')   # 会执行，因为 75 >= 60 成立",
+ "comprehension": "scores = [70, 40, 90]\nprint([s for s in scores if s >= 60])   # 打印 [70, 90]",
+}
+
 TASK_PROMPT_ZH = {
+ "N1_count_pass": "数一数列表 `scores` 里有多少个分数大于或等于 60（及格）。",
+ "N2_cheap_prices": "返回一个新列表，只包含 `prices` 里低于 100 的价格。",
  "C01_two_sum": "返回 `nums` 中两个数的下标，这两个数相加等于 `target`。",
  "C10_gcd": "返回 a 和 b 的最大公约数。",
  "M3_geom": "求无穷级数 1 + 1/2 + 1/4 + 1/8 + … 的和。",
@@ -328,6 +386,28 @@ SOLUTION_ZH = {
 
 # questions: keyed by the English text in study_items.json
 QUESTION_ZH = {
+ # version 2 programming tasks
+ "What does count_pass([55, 60, 90]) return?": "count_pass([55, 60, 90]) 返回什么？",
+ "For count_pass([70, 40, 80]): what is the list that is built inside, before len counts it?":
+   "对于 count_pass([70, 40, 80])：在 len 计数之前，里面生成的列表是什么？",
+ "For count_pass([70, 40, 80]): what is the value of count right after the loop has looked at 40?":
+   "对于 count_pass([70, 40, 80])：循环刚看完 40 的时候，count 的值是多少？",
+ "To count scores of 50 or higher instead of 60 or higher, what should you change?":
+   "如果要改成统计大于或等于 50 的分数（而不是 60），应该怎么改？",
+ "Nothing: it already counts scores of 50 and higher": "不用改：它已经在统计 50 分及以上的分数了",
+ "What does cheap([120, 80, 99, 100]) return?": "cheap([120, 80, 99, 100]) 返回什么？",
+ "What does cheap([100, 5, 101]) return?": "cheap([100, 5, 101]) 返回什么？",
+ "For cheap([150, 20, 60]): what is in result right after the loop has looked at 20?":
+   "对于 cheap([150, 20, 60])：循环刚看完 20 的时候，result 里是什么？",
+ "To also keep prices that are exactly 100, what should you change?": "如果要把正好等于 100 的价格也留下，应该怎么改？",
+ "Nothing: 100 is already kept": "不用改：100 已经会被留下",
+ # check questions after the programming explanations
+ "After `x = 5` and then `x = x + 2`, what is stored in x?": "先执行 `x = 5`，再执行 `x = x + 2`，x 里存的是什么？",
+ "After `a = [4]` and then `a.append(9)`, what is a?": "先执行 `a = [4]`，再执行 `a.append(9)`，a 是什么？",
+ "How many times do the indented lines run in `for s in [3, 8, 1, 6]:`?": "在 `for s in [3, 8, 1, 6]:` 里，缩进的那几行一共执行几次？",
+ "With s = 59, does the indented line under `if s >= 60:` run?": "当 s = 59 时，`if s >= 60:` 下面缩进的那一行会执行吗？",
+ "No": "不会", "Yes": "会", "Only sometimes": "有时会",
+ "What is `[x for x in [1, 5, 9] if x > 3]`?": "`[x for x in [1, 5, 9] if x > 3]` 的结果是什么？",
  "If 2x + 3 = 11, what is x?": "如果 2x + 3 = 11，x 等于多少？",
  "A number S satisfies S = 2 + S/3. What is S?": "一个数 S 满足 S = 2 + S/3。S 等于多少？",
  "How many 2-letter codes can you make from the letters A, B, C if letters may repeat (e.g. AA, AB)?":

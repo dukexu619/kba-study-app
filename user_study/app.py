@@ -1,11 +1,14 @@
-"""KBA user study - local web app (run:  streamlit run user_study/app.py  from the code/ folder).
+"""KBA user study - web app (run:  streamlit run user_study/app.py  from the code/ folder).
 
-Flow: researcher setup (participant number + language) -> consent -> background -> warm-up
+Flow: sign-in (or researcher setup) -> consent -> background -> warm-up
 -> 4 tasks (2 per assistant: one programming, one math) -> final questions.
 Each task: the assistant delivers a solution (condition A or K), the participant rates understanding, then,
-with the assistant's text hidden, answers two questions (code: trace questions + a modification;
-math: two new problems). Everything is logged to user_study/data/P###.jsonl and user_study/data/tasks.csv.
-The interface is available in English and Chinese (texts in i18n.py); code is never translated.
+with the assistant's text hidden, answers questions (code, version 2: two "what does it return" questions
+and one multiple-choice question; math: two new problems). Everything is logged to user_study/data/P###.jsonl
+and user_study/data/tasks/P###.csv (and copied to the data repository when running on Streamlit Cloud).
+Version 2: the session state is saved at every step, so reloading the page (or signing in again with the
+same nickname) continues the same session instead of starting a new one.
+The interface is available in English and Chinese (texts in i18n.py); code comments are translated.
 """
 import os, sys, time
 import streamlit as st
@@ -38,11 +41,6 @@ def C_prompt(tid):
     return i18n.TASK_PROMPT_ZH.get(tid, S.ITEMS["tasks"][tid]["prompt"]) if zh() else S.ITEMS["tasks"][tid]["prompt"]
 
 
-def C_modify(tid):
-    en = S.ITEMS["tasks"][tid]["modify"]["instruction"]
-    return i18n.MODIFY_ZH.get(tid, en) if zh() else en
-
-
 def C_solution(tid, pid):
     en = S.ITEMS["tasks"][tid]["paths"][pid]["solution"]
     return i18n.SOLUTION_ZH.get((tid, pid), en) if zh() else en
@@ -52,18 +50,93 @@ def C_concept(cid, d=None):
     return S.concept_name(cid, d, ss.get("lang", "en"))
 
 
+RESUME_KEYS = ["step", "lang", "pnum", "via_link", "show_number", "assign", "task_queue", "task_i", "recaps",
+               "profile", "years", "ratings", "cur", "plan", "checks", "check_i", "check_results", "shown_path",
+               "switched", "switch_k", "t_warm", "t_assist", "t_tests", "nick", "pilot"]
+
+
+def persist():
+    """Save where the participant is (see study_core.save_state)."""
+    if "pnum" not in ss:
+        return
+    state = {k: ss[k] for k in RESUME_KEYS if k in ss}
+    state["recaps"] = {str(k): v for k, v in ss.get("recaps", {}).items()}
+    if "ukm" in ss:
+        state["ukm"] = S.ukm_dump(ss.ukm)
+    S.save_state(ss.pnum, state)
+
+
+def restore(state):
+    for k, v in state.items():
+        if k == "ukm":
+            ss.ukm = S.ukm_load(v)
+        elif k == "recaps":
+            ss.recaps = {int(a): b for a, b in v.items()}
+        else:
+            ss[k] = v
+    ss.focus_prev = {"away_n": 0, "away_s": 0.0}      # the page counter starts again from 0 after a reload
+    ss.check_feedback = None
+    ss.just_resumed = True
+
+
 def go(step):
     ss.step = step
+    persist()
     st.rerun()
+
+
+def rerun_saved():
+    persist()
+    st.rerun()
+
+
+def set_link_params(pnum, lang):
+    """Put the participant's personal link in the address bar, so a reload continues this session."""
+    params = {"p": str(pnum), "lang": lang, "k": S.link_token(pnum, lang)}
+    try:
+        st.query_params.from_dict(params)
+    except Exception:
+        try:
+            st.experimental_set_query_params(**params)
+        except Exception:
+            pass
+
+
+def init_session(pnum, lang, via, nick=None, pilot=False):
+    """A fresh session for participant number pnum (new, or a claimed number that never got started)."""
+    ss.lang, ss.pnum, ss.via_link, ss.show_number = lang, pnum, via != "researcher", via == "signin"
+    ss.nick, ss.pilot = nick, pilot
+    ss.recaps = {1: [], 2: []}
+    ss.assign = S.assignment(pnum)
+    ss.task_queue = [(b, blk["condition"], tid) for b, blk in enumerate(ss.assign["blocks"]) for tid in blk["tasks"]]
+    ss.task_i = 0
+    set_link_params(pnum, lang)
+    L("session_start", assignment=ss.assign, lang=lang, via=via, pilot=pilot, version=S.VERSION)
+    go("consent")
+
+
+def resume_or_init(pnum, lang, via, nick=None, pilot=False):
+    state = S.load_state(pnum)
+    if state and state.get("step") not in (None, "setup"):
+        restore(state)
+        set_link_params(ss.pnum, ss.lang)
+        L("resume", step=ss.step, via=via)
+        st.rerun()
+    init_session(pnum, lang, via, nick, pilot)
 
 
 def L(event, **kw):
     S.log(ss.pnum, event, **kw)
 
 
+def code_of(tid, pid):
+    p = S.ITEMS["tasks"][tid]["paths"][pid]
+    return p.get("solution_zh", p["solution"]) if zh() else p["solution"]
+
+
 def show_solution(domain, tid, pid):
     if domain == "code":
-        st.code(S.ITEMS["tasks"][tid]["paths"][pid]["solution"], language="python")
+        st.code(code_of(tid, pid), language="python")
     else:
         with st.container(border=True):
             st.markdown(C_solution(tid, pid))
@@ -113,7 +186,11 @@ def read_focus(raw):
 
 
 def show_primer(cid):
-    st.info(f"**{C_concept(cid)}.** " + S.primer_text(cid, ss.get("lang", "en")))
+    st.info(f"**{C_concept(cid)}**{'：' if zh() else '. '}" + S.primer_text(cid, ss.get("lang", "en")))
+    ex = S.ITEMS["primers"].get(cid, {}).get("example")
+    if ex:
+        st.caption(T("example"))
+        st.code(i18n.EXAMPLE_ZH.get(cid, ex) if zh() else ex, language="python")
 
 
 # ------------------------------------------------------------------ 0. researcher setup
@@ -137,6 +214,9 @@ def get_query_params():
     return qp
 
 
+if ss.pop("just_resumed", False) and ss.step != "setup":
+    st.success(T("resumed"))
+
 if ss.step == "setup":
     qp = get_query_params()
     if qp.get("p"):
@@ -145,31 +225,48 @@ if ss.step == "setup":
         pnum = S.check_link(qp.get("p"), q_lang, qp.get("k", ""))
         if pnum is None:
             st.error(T("bad_link")); st.stop()
+        state = S.load_state(pnum)
+        if state and state.get("step") == "done":
+            st.success(T("already_done")); st.stop()
+        if state:
+            resume_or_init(pnum, q_lang, "link")
         if pnum in S.used_ids():
             st.error(T("link_used")); st.stop()
         S.register_id(pnum)
-        ss.recaps = {1: [], 2: []}
-        ss.pnum, ss.via_link = pnum, True
-        ss.assign = S.assignment(pnum)
-        ss.task_queue = [(b, blk["condition"], tid) for b, blk in enumerate(ss.assign["blocks"]) for tid in blk["tasks"]]
-        ss.task_i = 0
-        L("session_start", assignment=ss.assign, lang=ss.lang, via="link")
-        go("consent")
+        init_session(pnum, ss.lang, "link")
     if S.REMOTE:
         # one shared address: participants sign in with a nickname and the access code, and get the next number
         st.title("Welcome / 欢迎")
+        offer = ss.get("resume_offer")
+        if offer:                                   # same nickname started before: continue or start anew
+            ss.lang = offer["lang_now"]
+            mins = max(1, int((time.time() - offer["t"]) / 60))
+            ago = T("ago_min", n=mins) if mins < 120 else T("ago_h", n=mins // 60)
+            st.info(T("resume_q", p=offer["pnum"], ago=ago))
+            c1, c2 = st.columns(2)
+            if c1.button(T("resume_yes", p=offer["pnum"]), type="primary"):
+                ss.resume_offer = None
+                resume_or_init(offer["pnum"], offer["lang_now"], "signin-resume", offer["nick"], offer["pilot"])
+            if c2.button(T("resume_no")):
+                ss.resume_offer = None
+                ss.force_new = True
+                st.rerun()
+            st.stop()
         with st.form("signin"):
             lang_label = st.radio("Language / 语言", list(i18n.LANGS.values()), horizontal=True)
-            nick = st.text_input("Nickname (please do not use your real name) / 昵称（请不要填写真实姓名）")
+            nick = st.text_input("Nickname (please do not use your real name) / 昵称（请不要填写真实姓名）",
+                                 value=ss.get("nick_typed", ""))
             st.caption(i18n.UI["en"]["nickname_help"] + "  \n" + i18n.UI["zh"]["nickname_help"])
-            code = st.text_input("Access code / 访问码")
+            code = st.text_input("Access code / 访问码", value=ss.get("code_typed", ""))
             ok = st.form_submit_button("Start / 开始")
-        if ok:
-            ss.lang = {v: k for k, v in i18n.LANGS.items()}[lang_label]
-            nick = (nick or "").strip()
+        if ok or ss.get("force_new"):
+            if ok:
+                ss.lang = {v: k for k, v in i18n.LANGS.items()}[lang_label]
+                ss.nick_typed, ss.code_typed = (nick or "").strip(), (code or "").strip()
+            nick, code = ss.get("nick_typed", ""), ss.get("code_typed", "")
             if not nick or len(nick) > 30:
                 st.error(T("need_nick")); st.stop()
-            if (code or "").strip().upper() != S.access_code():
+            if code.upper() != S.access_code():
                 st.error(T("bad_code")); st.stop()
             ok_store, msg = S.storage_check()
             if not ok_store:
@@ -177,15 +274,18 @@ if ss.step == "setup":
                          "目前无法保存答题数据，请联系研究者。\n\n" + msg)
                 st.stop()
             pilot = qp.get("pilot") == "1"
-            pnum = S.allocate_id(900, 999) if pilot else S.allocate_id(1, 900)
-            S.save_nickname(pnum, nick)
-            ss.recaps = {1: [], 2: []}
-            ss.pnum, ss.via_link, ss.show_number = pnum, True, True
-            ss.assign = S.assignment(pnum)
-            ss.task_queue = [(b, blk["condition"], tid) for b, blk in enumerate(ss.assign["blocks"]) for tid in blk["tasks"]]
-            ss.task_i = 0
-            L("session_start", assignment=ss.assign, lang=ss.lang, via="signin", pilot=pilot)
-            go("consent")
+            if not ss.get("force_new"):
+                rec = S.resume_lookup(nick)
+                if rec and not rec.get("finished") and time.time() - rec.get("t", 0) < 48 * 3600 \
+                        and (int(rec["pnum"]) >= 900) == pilot:
+                    ss.resume_offer = {**rec, "nick": nick, "pilot": pilot, "lang_now": ss.lang}
+                    st.rerun()
+            ss.force_new = False
+            with st.spinner("..."):
+                pnum = S.allocate_id(900, 999) if pilot else S.allocate_id(1, 900)
+                S.resume_save(nick, pnum, ss.lang)
+                S.save_nickname(pnum, nick)
+            init_session(pnum, ss.lang, "signin", nick, pilot)
         st.stop()
     st.title("Researcher setup / 研究者设置")
     st.caption("Fill this in before the participant sits down. / 请在参与者坐下之前填写。")
@@ -203,13 +303,7 @@ if ss.step == "setup":
             st.error(T("used", p=pnum))
         else:
             S.register_id(pnum)
-            ss.recaps = {1: [], 2: []}
-            ss.pnum = pnum
-            ss.assign = S.assignment(pnum)
-            ss.task_queue = [(b, blk["condition"], tid) for b, blk in enumerate(ss.assign["blocks"]) for tid in blk["tasks"]]
-            ss.task_i = 0
-            L("session_start", assignment=ss.assign, lang=ss.lang)
-            go("consent")
+            init_session(pnum, lang_pick, "researcher")
 
 # ------------------------------------------------------------------ 1. consent
 elif ss.step == "consent":
@@ -220,6 +314,7 @@ elif ss.step == "consent":
         st.caption(T("nick_note"))
     if ss.get("via_link"):
         st.markdown(T("remote_note"))
+        st.caption(T("reload_note"))
     with st.form("consent"):
         agree = st.checkbox(T("agree"))
         ok = st.form_submit_button(T("continue"))
@@ -252,7 +347,7 @@ elif ss.step == "warmup":
     st.title(T("warm_title"))
     st.markdown(T("warm_intro"))
     with st.form("warm"):
-        ans = {}
+        ans, dk = {}, {}
         for k, w in enumerate(S.ITEMS["warmup"]):
             if w["domain"] == "code":
                 st.markdown(f"**{k + 1}.** {T('warm_code_q')}")
@@ -261,13 +356,15 @@ elif ss.step == "warmup":
             else:
                 st.markdown(f"**{k + 1}.** {C_question(w['question'])}")
                 ans[w["id"]] = st.text_input(T("your_answer"), key=f"w_{w['id']}")
+            dk[w["id"]] = st.checkbox(T("dont_know"), key=f"dk_{w['id']}")
         fraw = focus_field("warm")
         ok = st.form_submit_button(T("continue"))
     if ok:
+        ans = {i: ("" if dk[i] else a) for i, a in ans.items()}
         ukm, used = S.build_ukm(ss.profile, ss.ratings, ans)
         ss.ukm = ukm
         ss.focus_prev = read_focus(fraw) if read_focus(fraw)["away_n"] is not None else {"away_n": 0, "away_s": 0.0}
-        L("warmup", answers=ans, graded=used, seconds=round(time.time() - ss.t_warm, 1), ukm=S.snapshot(ukm),
+        L("warmup", answers=ans, dont_know=[i for i, v in dk.items() if v], graded=used, seconds=round(time.time() - ss.t_warm, 1), ukm=S.snapshot(ukm),
           focus=read_focus(fraw))
         go("howto")
 
@@ -325,10 +422,18 @@ elif ss.step == "assist":
     if plan["condition"] == "K" and ss.check_i < len(ss.checks):
         chk = ss.checks[ss.check_i]
         st.markdown(T("before_show"))
+        if len(ss.checks) > 1:
+            st.caption(T("teach_progress", i=ss.check_i + 1, n=len(ss.checks)))
         show_primer(chk["concept"])
-        st.markdown(T("quick_check"))
-        st.write(f"“{chk['primer_redacted']}”")
-        if chk["kind"] == "snippet":
+        if chk["kind"] == "question":
+            st.markdown(T("quick_check2") + "  \n" + C_question(chk["question"]))
+            st.markdown("  \n".join(f"**{o['label']}.** {C_question(o['text'])}" for o in chk["options"]))
+        else:
+            st.markdown(T("quick_check"))
+            st.write(f"“{chk['primer_redacted']}”")
+        if chk["kind"] == "question":
+            pass
+        elif chk["kind"] == "snippet":
             st.markdown(T("which_snippet"))
             for opt in chk["options"]:
                 st.markdown(f"**{opt['label']}**")
@@ -336,7 +441,8 @@ elif ss.step == "assist":
         else:
             st.markdown(T("which_idea") + "  \n" + "  \n".join(f"**{o['label']}.** {o['text']}" for o in chk["options"]))
         with st.form(f"chk_{ss.task_i}_{ss.check_i}"):
-            pick = st.radio(T("your_answer"), [o["label"] for o in chk["options"]], index=None, horizontal=True)
+            pick = st.radio(T("your_answer"), [o["label"] for o in chk["options"]], index=None, horizontal=True,
+                            key=f"chkpick_{ss.task_i}_{ss.check_i}")
             ok = st.form_submit_button(T("submit_answer"))
         if ok and not pick:
             st.warning(T("pick_abc"))
@@ -348,7 +454,7 @@ elif ss.step == "assist":
             L("check", task=cur["task"], concept=chk["concept"], pick=pick, correct=chk["correct"], passed=passed)
             ss.check_feedback = (passed, chk["correct"])
             ss.check_i += 1
-            st.rerun()
+            rerun_saved()
         st.stop()
 
     if ss.get("check_feedback"):
@@ -360,13 +466,16 @@ elif ss.step == "assist":
     if plan["condition"] == "K" and plan["action"] == "ESCALATE" and "escalate_choice" not in ss.cur:
         names = "、".join(C_concept(c, cur["domain"]) for c in plan["flag"]) if zh() else \
             ", ".join(C_concept(c, cur["domain"]) for c in plan["flag"])
-        if plan["alt_path"]:
+        if cur["domain"] == "code":              # version 2: the participant can ask to be taught first
+            st.warning(T("esc_teach", names=names))
+            opts = ["teach", "best", "simple"] if plan["alt_path"] else ["teach", "only"]
+        elif plan["alt_path"]:
             st.warning(T("esc_alt", names=names))
             opts = ["best", "simple"]
         else:
             st.warning(T("esc_noalt", names=names))
             opts = ["only"]
-        labels = {"best": T("opt_best"), "simple": T("opt_simple"), "only": T("opt_only")}
+        labels = {"best": T("opt_best"), "simple": T("opt_simple"), "only": T("opt_only"), "teach": T("opt_teach")}
         back = {v: k for k, v in labels.items()}
         with st.form(f"esc_{ss.task_i}"):
             choice_label = st.radio(T("which_want"), [labels[o] for o in opts], index=None)
@@ -378,8 +487,14 @@ elif ss.step == "assist":
             ss.cur["escalate_choice"] = choice
             if choice == "simple" and plan["alt_path"]:
                 ss.shown_path = plan["alt_path"]
-            L("escalate_choice", task=cur["task"], choice=choice, shown_path=ss.shown_path)
-            st.rerun()
+            if choice == "teach":
+                chain = S.teach_chain(cur["task"], ss.shown_path, ss.ukm)
+                ss.checks = [S.make_check(c, ss.pnum, cur["domain"], ss.lang) for c in chain]
+                ss.check_i = 0
+                ss.plan["scaffold"] = chain
+            L("escalate_choice", task=cur["task"], choice=choice, shown_path=ss.shown_path,
+              taught=ss.plan["scaffold"] if choice == "teach" else [])
+            rerun_saved()
         st.stop()
 
     if plan["condition"] == "K" and plan["action"] == "SUBSTITUTE":
@@ -416,40 +531,47 @@ elif ss.step == "tests":
     st.caption(T("tests_caption", i=ss.task_i + 1, n=len(ss.task_queue)))
     if is_code:
         st.markdown(T("task_code", prompt=C_prompt(cur["task"]), entry=task["entry"]))
-        st.code(path["solution"], language="python")
+        st.code(code_of(cur["task"], ss.shown_path), language="python")
+        st.markdown(T("code_own"))
     else:
         st.markdown(T("math_own"))
     with st.form(f"tests_{ss.task_i}"):
         qa = []
         for k, q in enumerate(path["questions"]):
             qa.append(st.text_input(f"Q{k + 1}. {C_question(q['question'])}", key=f"q_{ss.task_i}_{k}"))
-        mod = None
-        if is_code:
-            st.markdown(T("modify", instr=C_modify(cur["task"]), entry=task["entry"]))
-            mod = st.text_area(T("modified_code"), value=path["solution"], height=220, key=f"m_{ss.task_i}")
+        mc_pick = None
+        if is_code and path.get("mc"):
+            mc = path["mc"]
+            mc_lab = {f"{o['label']}. {C_question(o['text'])}": o["label"] for o in mc["options"]}
+            mc_pick = mc_lab.get(st.radio(f"Q{len(qa) + 1}. {C_question(mc['question'])}", list(mc_lab), index=None,
+                                          key=f"mc_{ss.task_i}"))
         fraw = focus_field(f"tests_{ss.task_i}")
         ok = st.form_submit_button(T("submit"))
-    if ok:
-        res = S.run_tests(mod, task["modify"]["tests"]) if is_code else {"passed": "", "total": ""}
+    if ok and is_code and path.get("mc") and not mc_pick:
+        st.warning(T("need_mc"))
+    elif ok:
         corr = [S.grade(a, q["answer"]) for a, q in zip(qa, path["questions"])]
+        mc_ok = (mc_pick == path["mc"]["answer"]) if mc_pick else None
+        items = corr + ([mc_ok] if mc_ok is not None else [])
         tot = read_focus(fraw)
         prev = ss.get("focus_prev", {"away_n": 0, "away_s": 0.0})
         foc = ({"away_n": tot["away_n"] - prev["away_n"], "away_s": round(tot["away_s"] - prev["away_s"], 1)}
                if tot["away_n"] is not None else tot)
         if tot["away_n"] is not None:
             ss.focus_prev = tot
-        row = {"pnum": ss.pnum, "lang": ss.lang, "block": cur["block"], "condition": cur["condition"],
+        row = {"version": S.VERSION, "pnum": ss.pnum, "lang": ss.lang, "block": cur["block"], "condition": cur["condition"],
                "assistant": cur["assistant"], "domain": cur["domain"], "task": cur["task"],
                "action": ss.plan["action"], "path": ss.shown_path, "best_path": S.best_path(cur["task"]),
                "n_scaffold": len(ss.checks),
                "check_pass": (sum(r["pass"] for r in ss.check_results) / len(ss.check_results)) if ss.check_results else "",
+               "escalate_choice": cur.get("escalate_choice") or "",
                "self_rating": cur.get("self_rating"), "q1_correct": int(corr[0]), "q2_correct": int(corr[1]),
-               "q_score": sum(corr) / len(corr), "mod_passed": res["passed"], "mod_total": res["total"],
-               "mod_pass": (int(res["passed"] == res["total"]) if is_code else ""),
+               "mc_correct": "" if mc_ok is None else int(mc_ok),
+               "q_score": round(sum(items) / len(items), 4),
                "t_assistant_s": cur.get("t_assistant_s"), "t_tests_s": round(time.time() - ss.t_tests, 1),
                "away_n": foc["away_n"], "away_s": foc["away_s"], "via_link": int(bool(ss.get("via_link")))}
         S.save_task_row(row)
-        L("tests", task=cur["task"], answers=qa, correct=corr, modified_code=mod, tests=res, focus=foc, focus_total=tot,
+        L("tests", task=cur["task"], answers=qa, correct=corr, mc_pick=mc_pick, mc_correct=mc_ok, focus=foc, focus_total=tot,
           seconds=row["t_tests_s"], escalate_choice=cur.get("escalate_choice"))
         ss.task_i += 1
         go("task_intro")
@@ -492,6 +614,8 @@ elif ss.step == "final":
             st.warning(T("need_all"))
         else:
             L("final", answers=out, ukm_end=S.snapshot(ss.ukm), focus_total=read_focus(fraw))
+            if ss.get("nick"):
+                S.resume_save(ss.nick, ss.pnum, ss.lang, finished=True)
             with st.spinner("Saving ... / 正在保存 ..."):
                 S.flush_uploads()
             go("done")

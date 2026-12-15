@@ -115,6 +115,16 @@ def gh_write(path: str, text: str, tries: int = 4) -> bool:
     return False
 
 
+def gh_read(path: str):
+    """Text of a file in the data repository, or None."""
+    import base64
+    code, res = _gh("GET", path)
+    if code == 200 and isinstance(res, dict) and res.get("content") is not None:
+        _SHA[path] = res.get("sha", "")
+        return base64.b64decode(res["content"]).decode("utf-8")
+    return None
+
+
 def gh_list(path: str) -> List[str]:
     code, res = _gh("GET", path)
     return [x["name"] for x in res] if code == 200 and isinstance(res, list) else []
@@ -171,9 +181,8 @@ DOM = {"code": _domain("code"), "math": _domain("math")}
 CS = DOM["code"]["cs"]          # kept for backwards compatibility
 
 # background self-ratings: (label shown, key, domain). Some keys stand for a group of concepts (GROUPS).
-SELF_RATED = [("Python basics (variables, if/else, loops, lists)", "basics", "code"),
-              ("Python dictionaries", "dict", "code"), ("Nested loops", "nested_loops", "code"),
-              ("Hash maps / sets for fast lookup", "hashing", "code"), ("Recursion", "recursion", "code"),
+SELF_RATED = [("Python basics (variables, if/else, for loops, lists)", "basics", "code"),
+              ("Python list comprehensions, e.g. [x for x in a if x > 0]", "comprehension", "code"),
               ("School algebra (solving equations, fractions)", "math_basics", "math"),
               ("Counting and combinations ('n choose k')", "math_counting", "math"),
               ("Sums of sequences (arithmetic and geometric series)", "math_series", "math"),
@@ -256,7 +265,7 @@ def build_ukm(profile_text: str, ratings: Dict[str, int], warm_answers: Dict[str
         u = UKM(); seed_prior_from_profile(u, DOM[d]["cs"], text); ukms[d] = u
     dom_of = {key: d for _, key, d in SELF_RATED}
     for key, r in ratings.items():
-        if r and r != 3:
+        if key in dom_of and r and r != 3:
             d = dom_of[key]
             for c in _targets(key, d):
                 ukms[d].update(Evidence(c, +1 if r > 3 else -1, SELF_STRENGTH * abs(r - 3) / 2, "self_rating"))
@@ -280,7 +289,7 @@ def f_values(ukm: UKM, cids, domain: str) -> Dict[str, float]:
 # ------------------------------------------------------------------ delivery
 def _task_for_controller(tid: str) -> Dict:
     t = ITEMS["tasks"][tid]
-    return {"id": tid, "prompt": t["prompt"], "ownership": [],
+    return {"id": tid, "prompt": t["prompt"], "ownership": t.get("ownership", []),
             "paths": [{"id": pid, "quality": p["quality"], "footprint": p["footprint"], "solution": p["solution"]}
                       for pid, p in t["paths"].items()]}
 
@@ -340,7 +349,17 @@ def _hide_name(text: str, cid: str, d: str, lang: str = "en") -> str:
 
 
 def make_check(cid: str, pnum: int, d: str = "code", lang: str = "en") -> Dict:
-    """Understanding check after a scaffold.
+    """Understanding check after a scaffold. Version 2: a programming concept with its own check question
+    (written for this study, see build_items.py) uses that question."""
+    own = ITEMS["primers"].get(cid, {}).get("check")
+    if own:
+        return {"concept": cid, "kind": "question", "question": own["question"], "options": own["options"],
+                "correct": own["answer"]}
+    return _make_check_v1(cid, pnum, d, lang)
+
+
+def _make_check_v1(cid: str, pnum: int, d: str = "code", lang: str = "en") -> Dict:
+    """Understanding check after a scaffold (version 1).
     Programming: the paper's application check (name-hidden explanation -> pick the snippet that uses it).
     Math: name-hidden explanation -> pick the idea's name (there is no snippet bank for math)."""
     rng = random.Random(f"app-{cid}-{pnum}")
@@ -356,6 +375,25 @@ def make_check(cid: str, pnum: int, d: str = "code", lang: str = "en") -> Dict:
     return {"concept": cid, "kind": "name", "primer_redacted": text,
             "options": [{"label": "ABC"[i], "text": concept_name(c, d, lang), "concept": c} for i, c in enumerate(ids)],
             "correct": "ABC"[ids.index(cid)]}
+
+
+def teach_chain(tid: str, pid: str, ukms) -> List[str]:
+    """Used when the participant answers an ESCALATE by asking to be taught first (the paper's 'teach_me'
+    option): every concept of the method that is not yet in the boundary, preceded by its missing
+    prerequisites, most basic first, limited to concepts that have an explanation."""
+    t = ITEMS["tasks"][tid]; d = t["domain"]; ukm = ukms[d]; cs = DOM[d]["cs"]; sc = DOM[d]["scorer"]
+    known = ukm.known_set(CTRL_CFG.tau_high)
+    need = []
+    for c in t["paths"][pid]["footprint"]:
+        if sc.score(c, ukm) >= CTRL_CFG.tau_high:
+            continue
+        need += [p for p in cs.all_prereqs(c) if p not in known] + [c]
+    depth = cs._depths()
+    out = []
+    for c in sorted(dict.fromkeys(need), key=lambda c: depth.get(c, 0)):
+        if c in ITEMS["primers"] and c not in out:
+            out.append(c)
+    return out
 
 
 def write_back(ukms, d: str, cid: str) -> None:
@@ -451,6 +489,69 @@ def check_link(p: str, lang: str, k: str):
     if not (p and p.isdigit() and lang in ("en", "zh") and k):
         return None
     return int(p) if hmac.compare_digest(link_token(int(p), lang), k) else None
+
+
+# ------------------------------------------------------------------ resume after a reload (version 2)
+def ukm_dump(ukms) -> Dict:
+    return {d: {c: [round(b.a, 6), round(b.b, 6)] for c, b in u.beliefs.items()} for d, u in ukms.items()}
+
+
+def ukm_load(data: Dict):
+    from kba.ukm import Belief
+    return {d: UKM(beliefs={c: Belief(a, b) for c, (a, b) in beliefs.items()}) for d, beliefs in data.items()}
+
+
+def save_state(pnum: int, state: Dict) -> None:
+    """Where the participant is, so that reloading the page (or coming back) continues the same session."""
+    folder = os.path.join(DATA_DIR, "state"); os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"P{pnum:03d}.json")
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(state, fh, ensure_ascii=False)
+    os.replace(tmp, path)
+    mirror(path, f"state/P{pnum:03d}.json")
+
+
+def load_state(pnum: int):
+    path = os.path.join(DATA_DIR, "state", f"P{pnum:03d}.json")
+    if os.path.exists(path):
+        try:
+            return json.load(open(path, encoding="utf-8"))
+        except ValueError:
+            pass
+    if CLOUD:
+        txt = gh_read(f"state/P{pnum:03d}.json")
+        if txt:
+            try:
+                return json.loads(txt)
+            except ValueError:
+                return None
+    return None
+
+
+def _nick_key(nickname: str) -> str:
+    import hashlib
+    return hashlib.sha256(nickname.strip().lower().encode()).hexdigest()[:16]
+
+
+def resume_lookup(nickname: str):
+    """The most recent session started under this nickname, if any: {pnum, lang, t, finished}."""
+    key = _nick_key(nickname)
+    path = os.path.join(DATA_DIR, "resume", f"{key}.json")
+    txt = open(path, encoding="utf-8").read() if os.path.exists(path) else (gh_read(f"resume/{key}.json") if CLOUD else None)
+    try:
+        return json.loads(txt) if txt else None
+    except ValueError:
+        return None
+
+
+def resume_save(nickname: str, pnum: int, lang: str, finished: bool = False) -> None:
+    key = _nick_key(nickname)
+    folder = os.path.join(DATA_DIR, "resume"); os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"{key}.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"pnum": pnum, "lang": lang, "t": round(time.time()), "finished": finished}, fh)
+    mirror(path, f"resume/{key}.json")
 
 
 # ------------------------------------------------------------------ logging
@@ -552,9 +653,10 @@ def log(pnum: int, event: str, **payload) -> None:
     mirror(log_path(pnum), f"P{pnum:03d}.jsonl")
 
 
-TASK_FIELDS = ["pnum", "lang", "block", "condition", "assistant", "domain", "task", "action", "path", "best_path", "n_scaffold",
-               "check_pass", "self_rating", "q1_correct", "q2_correct", "q_score", "mod_passed", "mod_total",
-               "mod_pass", "t_assistant_s", "t_tests_s", "away_n", "away_s", "via_link"]
+TASK_FIELDS = ["version", "pnum", "lang", "block", "condition", "assistant", "domain", "task", "action", "path", "best_path",
+               "n_scaffold", "check_pass", "escalate_choice", "self_rating", "q1_correct", "q2_correct", "mc_correct",
+               "q_score", "t_assistant_s", "t_tests_s", "away_n", "away_s", "via_link"]
+VERSION = ITEMS.get("version", 1)
 
 
 def save_task_row(row: Dict) -> None:
