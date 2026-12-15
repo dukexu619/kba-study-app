@@ -51,6 +51,10 @@ UI = {
   "quick_check2": "**Quick check** (to see whether the explanation was clear):",
   "example": "Example:",
   "teach_progress": "Explanation {i} of {n}",
+  "step_by_step": "Step by step:",
+  "more_help": "Want more? ",
+  "tutor": "Run this example step by step in Python Tutor (opens a new tab)",
+  "review_basics": "Want to review the more basic ideas this builds on first?",
   "which_snippet": "Which ONE of these snippets uses that technique?",
   "which_idea": "Which idea was explained?",
   "pick_abc": "Please pick A, B or C.",
@@ -199,6 +203,10 @@ UI = {
   "quick_check2": "**小测验**（看看讲解是否讲清楚了）：",
   "example": "例子：",
   "teach_progress": "第 {i} 个讲解，共 {n} 个",
+  "step_by_step": "一步一步看：",
+  "more_help": "想多看一点：",
+  "tutor": "在 Python Tutor 里一步步运行这个例子（新标签页打开）",
+  "review_basics": "想先复习一下它用到的更基础的内容吗？",
   "which_snippet": "下面哪一段代码用到了这种方法？",
   "which_idea": "上面讲解的是哪个概念？",
   "pick_abc": "请选择 A、B 或 C。",
@@ -361,6 +369,20 @@ EXAMPLE_ZH = {
  "iteration": "for s in [70, 40, 90]:\n    print(s)   # 依次打印 70、40、90",
  "conditionals": "s = 75\nif s >= 60:\n    print('pass')   # 会执行，因为 75 >= 60 成立",
  "comprehension": "scores = [70, 40, 90]\nprint([s for s in scores if s >= 60])   # 打印 [70, 90]",
+}
+
+# step-by-step walk-through of each example, in Chinese
+STEPS_ZH = {
+ "variables": ["`count = 0`：名叫 count 的盒子里现在是 0", "`count = count + 1`：把 0 取出来，加 1，再把 1 放回去。count 现在是 1",
+               "`print(count)`：显示 1"],
+ "list_basics": ["`a = []`：a 是一个空列表 `[]`", "`a.append(5)`：把 5 加到末尾，a 变成 `[5]`",
+                 "`a.append(8)`：把 8 加到末尾，a 变成 `[5, 8]`", "`len(a)`：a 里有 2 个值"],
+ "iteration": ["第 1 轮：s 是 70，缩进的那行打印 70", "第 2 轮：s 是 40，缩进的那行打印 40",
+               "第 3 轮：s 是 90，缩进的那行打印 90", "列表里没有剩下的数了，循环结束"],
+ "conditionals": ["s 里是 75", "75 >= 60 成立吗？成立，所以缩进的那行会执行，打印 pass",
+                  "如果 s 是 50：50 >= 60 成立吗？不成立，所以跳过缩进的那行，什么也不打印"],
+ "comprehension": ["s 是 70：70 >= 60？成立，留下。新列表目前是 `[70]`", "s 是 40：40 >= 60？不成立，跳过",
+                   "s 是 90：90 >= 60？成立，留下。新列表是 `[70, 90]`", "scores 本身没有变；结果是新列表 `[70, 90]`"],
 }
 
 TASK_PROMPT_ZH = {

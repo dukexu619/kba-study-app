@@ -396,6 +396,25 @@
   "variables": {
    "text": "A variable is a name that stores a value, like a labelled box. `count = 0` puts 0 into the box called count. `count = count + 1` takes what is in the box, adds 1, and puts the result back in the same box.",
    "example": "count = 0\ncount = count + 1\nprint(count)   # prints 1",
+   "steps": [
+    "`count = 0`: the box called count now holds 0",
+    "`count = count + 1`: take the 0 out, add 1, put 1 back. count now holds 1",
+    "`print(count)`: shows 1"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "W3Schools: Python variables",
+      "url": "https://www.w3schools.com/python/python_variables.asp"
+     }
+    ],
+    "zh": [
+     {
+      "title": "菜鸟教程：Python3 基本数据类型（变量与赋值）",
+      "url": "https://www.runoob.com/python3/python3-data-type.html"
+     }
+    ]
+   },
    "source": "written for this study (v2)",
    "check": {
     "question": "After `x = 5` and then `x = x + 2`, what is stored in x?",
@@ -419,6 +438,26 @@
   "list_basics": {
    "text": "A list holds several values in order, written in square brackets: `scores = [70, 40, 90]`. `len(scores)` tells how many values it holds (here 3). `[]` is an empty list, and `result.append(x)` adds x to the end of the list called result.",
    "example": "a = []\na.append(5)\na.append(8)\nprint(a)        # prints [5, 8]\nprint(len(a))   # prints 2",
+   "steps": [
+    "`a = []`: a is an empty list `[]`",
+    "`a.append(5)`: 5 is added at the end, a is `[5]`",
+    "`a.append(8)`: 8 is added at the end, a is `[5, 8]`",
+    "`len(a)`: a holds 2 values"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "W3Schools: Python lists",
+      "url": "https://www.w3schools.com/python/python_lists.asp"
+     }
+    ],
+    "zh": [
+     {
+      "title": "菜鸟教程：Python3 列表",
+      "url": "https://www.runoob.com/python3/python3-list.html"
+     }
+    ]
+   },
    "source": "written for this study (v2)",
    "check": {
     "question": "After `a = [4]` and then `a.append(9)`, what is a?",
@@ -442,6 +481,26 @@
   "iteration": {
    "text": "A for loop repeats the indented lines once for every item in a list. In `for s in scores:`, the name s first takes the first item and the indented lines run; then s takes the second item and they run again; and so on until every item has had its turn.",
    "example": "for s in [70, 40, 90]:\n    print(s)   # prints 70, then 40, then 90",
+   "steps": [
+    "round 1: s is 70, the indented line prints 70",
+    "round 2: s is 40, the indented line prints 40",
+    "round 3: s is 90, the indented line prints 90",
+    "no items left, so the loop ends"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "W3Schools: Python for loops",
+      "url": "https://www.w3schools.com/python/python_for_loops.asp"
+     }
+    ],
+    "zh": [
+     {
+      "title": "菜鸟教程：Python3 循环语句",
+      "url": "https://www.runoob.com/python3/python3-loop.html"
+     }
+    ]
+   },
    "source": "written for this study (v2)",
    "check": {
     "question": "How many times do the indented lines run in `for s in [3, 8, 1, 6]:`?",
@@ -465,6 +524,25 @@
   "conditionals": {
    "text": "An if statement runs its indented lines only when the condition after `if` is true. `if s >= 60:` means \"if s is 60 or more\". `>=` means \"greater than or equal to\", `<` means \"less than\", and `<=` means \"less than or equal to\".",
    "example": "s = 75\nif s >= 60:\n    print('pass')   # runs, because 75 >= 60 is true",
+   "steps": [
+    "s holds 75",
+    "is 75 >= 60? yes, so the indented line runs and prints pass",
+    "if s held 50 instead: is 50 >= 60? no, so the indented line is skipped and nothing is printed"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "W3Schools: Python if statements",
+      "url": "https://www.w3schools.com/python/python_conditions.asp"
+     }
+    ],
+    "zh": [
+     {
+      "title": "菜鸟教程：Python3 条件控制",
+      "url": "https://www.runoob.com/python3/python3-conditional-statements.html"
+     }
+    ]
+   },
    "source": "written for this study (v2)",
    "check": {
     "question": "With s = 59, does the indented line under `if s >= 60:` run?",
@@ -488,6 +566,26 @@
   "comprehension": {
    "text": "A list comprehension builds a new list in one line. `[s for s in scores if s >= 60]` means: go through scores one item at a time, and keep each s for which s >= 60. It does the same job as a for loop with an if and append, written shorter.",
    "example": "scores = [70, 40, 90]\nprint([s for s in scores if s >= 60])   # prints [70, 90]",
+   "steps": [
+    "s is 70: 70 >= 60? yes, keep it. New list so far: `[70]`",
+    "s is 40: 40 >= 60? no, skip it",
+    "s is 90: 90 >= 60? yes, keep it. New list: `[70, 90]`",
+    "scores itself is not changed; the result is the new list `[70, 90]`"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "W3Schools: Python list comprehension",
+      "url": "https://www.w3schools.com/python/python_lists_comprehension.asp"
+     }
+    ],
+    "zh": [
+     {
+      "title": "菜鸟教程：Python 推导式",
+      "url": "https://www.runoob.com/python3/python-comprehensions.html"
+     }
+    ]
+   },
    "source": "written for this study (v2)",
    "check": {
     "question": "What is `[x for x in [1, 5, 9] if x > 3]`?",

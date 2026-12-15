@@ -389,11 +389,18 @@ def teach_chain(tid: str, pid: str, ukms) -> List[str]:
             continue
         need += [p for p in cs.all_prereqs(c) if p not in known] + [c]
     depth = cs._depths()
+    basic = ["variables", "list_basics", "iteration", "conditionals"]      # teaching order among equally basic ideas
     out = []
-    for c in sorted(dict.fromkeys(need), key=lambda c: depth.get(c, 0)):
+    for c in sorted(dict.fromkeys(need), key=lambda c: (depth.get(c, 0), basic.index(c) if c in basic else 9)):
         if c in ITEMS["primers"] and c not in out:
             out.append(c)
     return out
+
+
+def review_concepts(cid: str, d: str, skip) -> List[str]:
+    """More basic ideas that cid builds on and that have an explanation (offered for optional review)."""
+    cs = DOM[d]["cs"]; depth = cs._depths()
+    return sorted((p for p in cs.all_prereqs(cid) if p in ITEMS["primers"] and p not in skip), key=lambda c: depth.get(c, 0))
 
 
 def write_back(ukms, d: str, cid: str) -> None:

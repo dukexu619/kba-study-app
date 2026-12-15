@@ -185,12 +185,28 @@ def read_focus(raw):
         return {"away_n": None, "away_s": None}
 
 
+def tutor_url(code):
+    """Python Tutor link that opens the example ready to step through."""
+    from urllib.parse import quote
+    return ("https://pythontutor.com/visualize.html#code=" + quote(code, safe="") +
+            "&cumulative=false&curInstr=0&heapPrimitives=nevernest&mode=display&origin=opt-frontend.js&py=3"
+            "&rawInputLstJSON=%5B%5D&textReferences=false")
+
+
 def show_primer(cid):
     st.info(f"**{C_concept(cid)}**{'：' if zh() else '. '}" + S.primer_text(cid, ss.get("lang", "en")))
-    ex = S.ITEMS["primers"].get(cid, {}).get("example")
+    pr = S.ITEMS["primers"].get(cid, {})
+    ex = pr.get("example")
     if ex:
+        ex = i18n.EXAMPLE_ZH.get(cid, ex) if zh() else ex
         st.caption(T("example"))
-        st.code(i18n.EXAMPLE_ZH.get(cid, ex) if zh() else ex, language="python")
+        st.code(ex, language="python")
+        steps = i18n.STEPS_ZH.get(cid) if zh() else pr.get("steps")
+        if steps:
+            st.markdown(T("step_by_step") + "\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(steps, 1)))
+        links = [f"[{l['title']}]({l['url']})" for l in pr.get("links", {}).get(ss.get("lang", "en"), [])]
+        links.append(f"[{T('tutor')}]({tutor_url(ex)})")
+        st.caption(T("more_help") + " · ".join(links))
 
 
 # ------------------------------------------------------------------ 0. researcher setup
@@ -425,6 +441,11 @@ elif ss.step == "assist":
         if len(ss.checks) > 1:
             st.caption(T("teach_progress", i=ss.check_i + 1, n=len(ss.checks)))
         show_primer(chk["concept"])
+        rev = S.review_concepts(chk["concept"], cur["domain"], {c["concept"] for c in ss.checks})
+        if rev:
+            with st.expander(T("review_basics")):
+                for c in rev:
+                    show_primer(c)
         if chk["kind"] == "question":
             st.markdown(T("quick_check2") + "  \n" + C_question(chk["question"]))
             st.markdown("  \n".join(f"**{o['label']}.** {C_question(o['text'])}" for o in chk["options"]))
