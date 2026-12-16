@@ -653,8 +653,21 @@ def next_free(start: int = 1, stop: int = 900) -> int:
     return next((n for n in range(start, stop) if n not in used), stop)
 
 
+def _seed_from_cloud(local_path: str, remote_path: str) -> None:
+    """Streamlit Cloud forgets its disk when the app restarts. Before appending to a participant's file that is
+    missing here, fetch the copy already in the data repository, so the upload does not replace it with only
+    the new lines (this lost earlier rows on 2026-12-16)."""
+    if CLOUD and not os.path.exists(local_path):
+        txt = gh_read(remote_path)
+        if txt:
+            os.makedirs(os.path.dirname(local_path), exist_ok=True)
+            with open(local_path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(txt if txt.endswith("\n") else txt + "\n")
+
+
 def log(pnum: int, event: str, **payload) -> None:
     rec = {"t": round(time.time(), 3), "event": event, **payload}
+    _seed_from_cloud(log_path(pnum), f"P{pnum:03d}.jsonl")
     with open(log_path(pnum), "a", encoding="utf-8") as fh:
         fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
     mirror(log_path(pnum), f"P{pnum:03d}.jsonl")
@@ -684,6 +697,7 @@ def save_task_row(row: Dict) -> None:
     per = os.path.join(DATA_DIR, "tasks")
     os.makedirs(per, exist_ok=True)
     pfile = os.path.join(per, f"P{int(row['pnum']):03d}.csv")
+    _seed_from_cloud(pfile, f"tasks/P{int(row['pnum']):03d}.csv")
     pnew = not os.path.exists(pfile)
     with open(pfile, "a", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=TASK_FIELDS, extrasaction="ignore")
