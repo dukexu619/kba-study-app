@@ -410,7 +410,7 @@
     ],
     "zh": [
      {
-      "title": "菜鸟教程：Python3 基本数据类型（变量与赋值）",
+      "title": "菜鸟教程《Python3 基本数据类型》开头：变量赋值",
       "url": "https://www.runoob.com/python3/python3-data-type.html"
      }
     ]
@@ -453,8 +453,12 @@
     ],
     "zh": [
      {
-      "title": "菜鸟教程：Python3 列表",
-      "url": "https://www.runoob.com/python3/python3-list.html"
+      "title": "菜鸟教程《Python3 列表》·「访问列表中的值」",
+      "url": "https://www.runoob.com/python3/python3-list.html#:~:text=%E8%AE%BF%E9%97%AE%E5%88%97%E8%A1%A8%E4%B8%AD%E7%9A%84%E5%80%BC"
+     },
+     {
+      "title": "菜鸟教程《Python3 列表》·「更新列表」（append）",
+      "url": "https://www.runoob.com/python3/python3-list.html#:~:text=%E6%9B%B4%E6%96%B0%E5%88%97%E8%A1%A8"
      }
     ]
    },
@@ -496,8 +500,8 @@
     ],
     "zh": [
      {
-      "title": "菜鸟教程：Python3 循环语句",
-      "url": "https://www.runoob.com/python3/python3-loop.html"
+      "title": "菜鸟教程《Python3 循环语句》·「for 语句」",
+      "url": "https://www.runoob.com/python3/python3-loop.html#:~:text=for%20%E8%AF%AD%E5%8F%A5"
      }
     ]
    },
@@ -538,8 +542,8 @@
     ],
     "zh": [
      {
-      "title": "菜鸟教程：Python3 条件控制",
-      "url": "https://www.runoob.com/python3/python3-conditional-statements.html"
+      "title": "菜鸟教程《Python3 条件控制》·「if 语句」",
+      "url": "https://www.runoob.com/python3/python3-conditional-statements.html#:~:text=if%20%E8%AF%AD%E5%8F%A5"
      }
     ]
    },
@@ -581,8 +585,8 @@
     ],
     "zh": [
      {
-      "title": "菜鸟教程：Python 推导式",
-      "url": "https://www.runoob.com/python3/python-comprehensions.html"
+      "title": "菜鸟教程《Python 推导式》·「列表推导式」",
+      "url": "https://www.runoob.com/python3/python-comprehensions.html#:~:text=%E5%88%97%E8%A1%A8%E6%8E%A8%E5%AF%BC%E5%BC%8F"
      }
     ]
    },
