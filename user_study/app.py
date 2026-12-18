@@ -216,11 +216,13 @@ def tutor_url(code):
             "&rawInputLstJSON=%5B%5D&textReferences=false")
 
 
-def show_primer(cid):
+def show_primer(cid, full=True):
+    """full=False (version 6): only the short note on the idea, as a typical assistant adds under its answer;
+    full=True: the note with a worked example, step-by-step trace and links (KBA's teaching, or on request)."""
     st.info(f"**{C_concept(cid)}**{'：' if zh() else '. '}" + S.primer_text(cid, ss.get("lang", "en")))
     pr = S.ITEMS["primers"].get(cid, {})
     ex = pr.get("example")
-    if ex:
+    if ex and full:
         ex = i18n.EXAMPLE_ZH.get(cid, ex) if zh() else ex
         st.caption(T("example"))
         st.code(ex, language="python")
@@ -510,6 +512,13 @@ elif ss.step == "assist":
             ss.check_feedback = (passed, chk["correct"])
             ss.check_i += 1
             rerun_saved()
+        # version 6: the participant can skip the rest of the teaching for this task (logged as skip_teach)
+        if S.VERSION >= 6 and st.button(T("skip_teach"), key=f"skip_{ss.task_i}_{ss.check_i}"):
+            rest = [c["concept"] for c in ss.checks[ss.check_i:]]
+            ss.cur["skipped"] = rest
+            L("skip_teach", task=cur["task"], concepts=rest, taught_before=ss.check_i, n_planned=len(ss.checks))
+            ss.check_i = len(ss.checks)
+            rerun_saved()
         st.stop()
 
     if ss.get("check_feedback"):
@@ -557,11 +566,50 @@ elif ss.step == "assist":
     else:
         st.markdown(T("sol_intro"))
     show_solution(cur["domain"], cur["task"], ss.shown_path)
-    if plan["condition"] == "A":
+    if plan["condition"] == "A" and plan["explain"]:
         st.markdown(T("expl_head"))
         for c in plan["explain"]:
-            show_primer(c)
-    if plan["condition"] == "K" and plan["action"] == "SUBSTITUTE" and plan["alt_path"]:
+            show_primer(c, full=S.VERSION < 6)     # version 6: the standard assistant adds only a short note
+    if plan["condition"] == "K" and S.VERSION >= 6:
+        # version 6: KBA's help stays available on request, whatever it decided (logged as ask_explain / show_advanced)
+        # the same short note as the standard assistant gives (its rule applied to the method shown), for the
+        # ideas not already taught on this task; full explanations with example and steps on request
+        taught = [c["concept"] for c in ss.checks[:ss.check_i] if c["concept"] not in cur.get("skipped", [])]
+        note = S.short_note(cur["task"], ss.shown_path, exclude=taught)
+        ss.cur["note"] = note
+        req = S.on_request(cur["task"], ss.shown_path, exclude=taught)
+        if not cur.get("asked_explain"):
+            if note:
+                st.markdown(T("expl_head"))
+                for c in note:
+                    show_primer(c, full=False)
+            if req["main"] and st.button(T("ask_more") if note else T("ask_explain"), key=f"askx_{ss.task_i}"):
+                ss.cur["asked_explain"] = req["main"] + req["basics"]
+                L("ask_explain", task=cur["task"], path=ss.shown_path, concepts=ss.cur["asked_explain"],
+                  action=plan["action"])
+                rerun_saved()
+        else:
+            st.markdown(T("expl_head"))
+            for c in req["main"]:
+                show_primer(c)
+            if req["basics"]:
+                with st.expander(T("review_basics")):
+                    for c in req["basics"]:
+                        show_primer(c)
+        best = S.best_path(cur["task"])
+        if ss.shown_path != best:
+            adv = [C_concept(c, cur["domain"]) for c in task["paths"][best]["footprint"] if S._tier(c, cur["domain"]) != "intro"]
+            if not cur.get("asked_advanced"):
+                if st.button(T("ask_advanced", names=("、" if zh() else ", ").join(adv)), key=f"askadv_{ss.task_i}"):
+                    ss.cur["asked_advanced"] = best
+                    L("show_advanced", task=cur["task"], path=best, action=plan["action"])
+                    rerun_saved()
+            else:
+                st.markdown(T("adv_head"))
+                show_solution(cur["domain"], cur["task"], best)
+                for c in S.short_note(cur["task"], best):
+                    show_primer(c, full=False)
+    elif plan["condition"] == "K" and plan["action"] == "SUBSTITUTE" and plan["alt_path"]:
         adv = [C_concept(c, cur["domain"]) for c in task["paths"][plan["alt_path"]]["footprint"]
                if S._tier(c, cur["domain"]) != "intro"]
         st.caption(T("sub_note", names=("、" if zh() else ", ").join(adv)))
@@ -574,7 +622,12 @@ elif ss.step == "assist":
         ss.cur.update(self_rating=rating, t_assistant_s=round(time.time() - ss.t_assist, 1))
         L("assist_done", task=cur["task"], shown_path=ss.shown_path, self_rating=rating, seconds=ss.cur["t_assistant_s"])
         ss.recaps[cur["k"]].append({"task": cur["task"], "domain": cur["domain"], "action": plan["action"],
-                                    "path": ss.shown_path, "explain": list(plan["explain"]) + list(plan["scaffold"]),
+                                    "path": ss.shown_path, "explain": ((list(plan["explain"]) if S.VERSION < 6 else [])
+                                                + [c for c in plan["scaffold"] if c not in cur.get("skipped", [])]
+                                                + list(cur.get("asked_explain", []))),
+                                    "explain_short": ([] if S.VERSION < 6 else list(plan["explain"]) if plan["condition"] == "A"
+                                                      else [] if cur.get("asked_explain") else list(cur.get("note", []))),
+                                    "asked_explain": bool(cur.get("asked_explain")), "advanced": cur.get("asked_advanced"),
                                     "checks": list(ss.check_results), "escalate_choice": cur.get("escalate_choice")})
         ss.t_tests = time.time()
         go("tests")
@@ -640,12 +693,24 @@ elif ss.step == "final":
         with st.expander(T("review", n=shown[k])):
             for i, r in enumerate(ss.recaps.get(k, []), 1):
                 st.markdown(T("rv_task", i=i, prompt=C_prompt(r["task"])))
-                st.markdown(T("rv_" + r["action"]))
+                key = "rv_" + r["action"]
+                if S.VERSION >= 6 and r["action"] in ("EXPLAIN", "ALLOW"):
+                    key = "rv_short" if r.get("explain_short") else "rv_ALLOW"
+                st.markdown(T(key))
+                if S.VERSION >= 6 and r["action"] not in ("EXPLAIN", "ALLOW") and r.get("explain_short"):
+                    st.caption(T("rv_note"))
                 for c in r["checks"]:
                     st.caption(T("rv_check", res=T("rv_right") if c["pass"] else T("rv_wrong")))
+                if r.get("asked_explain"):
+                    st.caption(T("rv_asked"))
                 show_solution(r["domain"], r["task"], r["path"])
+                for c in r.get("explain_short", []):
+                    show_primer(c, full=False)
                 for c in r["explain"]:
                     show_primer(c)
+                if r.get("advanced"):
+                    st.caption(T("rv_advanced"))
+                    show_solution(r["domain"], r["task"], r["advanced"])
     with st.form("final"):
         out = {}
         for k in (1, 2):

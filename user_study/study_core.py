@@ -353,7 +353,12 @@ def plan_delivery(condition: str, tid: str, ukms) -> Dict:
                 "flag": [], "alt_path": None, "f": {pid: f_values(ukm, t["paths"][pid]["footprint"], d)}}
     v = DOM[d]["controller"].decide(_task_for_controller(tid), ukm)
     plan = {"condition": "K", "domain": d, "action": v.action, "path": v.chosen_path_id, "explain": [],
-            "scaffold": [c for c in (v.scaffold_concepts or []) if c in ITEMS["primers"]],
+            "scaffold": [c for c in (v.scaffold_concepts or []) if c in ITEMS["primers"]
+                         # version 6: teach the ideas the solution itself uses; their missing prerequisites (e.g.
+                         # recursion and memoization before the loop-based stairs solution) stay available under
+                         # "review the more basic ideas" on the same page
+                         and (ITEMS.get("version", 1) < 6 or c in t["paths"][v.chosen_path_id]["footprint"])],
+            "scaffold_controller": list(v.scaffold_concepts or []),
             "flag": [], "alt_path": None,
             "f": {pid: f_values(ukm, p["footprint"], d) for pid, p in t["paths"].items()},
             "rationale": {k: v.rationale.get(k) for k in ("why", "hops", "preferred_path") if k in v.rationale}}
@@ -417,6 +422,23 @@ def _make_check_v1(cid: str, pnum: int, d: str = "code", lang: str = "en") -> Di
             "correct": "ABC"[ids.index(cid)]}
 
 
+def short_note(tid: str, pid: str, exclude=()) -> List[str]:
+    """The ideas the standard assistant notes under its answer (above the intro tier, with an explanation),
+    applied to any method; version 6 KBA adds the same note under the method it shows."""
+    t = ITEMS["tasks"][tid]; d = t["domain"]
+    return [c for c in t["paths"][pid]["footprint"] if _tier(c, d) != "intro" and c in ITEMS["primers"] and c not in exclude]
+
+
+def on_request(tid: str, pid: str, exclude=()) -> Dict[str, List[str]]:
+    """Version 6: explanations a participant can ask KBA for on the solution page. 'main': the method's own ideas
+    above the intro tier (or its intro ideas when it has none above); 'basics': its intro ideas, shown folded.
+    Only ideas that have an explanation and were not already taught for this task."""
+    t = ITEMS["tasks"][tid]; d = t["domain"]
+    fp = [c for c in t["paths"][pid]["footprint"] if c in ITEMS["primers"] and c not in exclude]
+    adv = [c for c in fp if _tier(c, d) != "intro"]
+    return {"main": adv or fp, "basics": [c for c in fp if c not in adv] if adv else []}
+
+
 def teach_chain(tid: str, pid: str, ukms) -> List[str]:
     """Used when the participant answers an ESCALATE by asking to be taught first (the paper's 'teach_me'
     option): every concept of the method that is not yet in the boundary, preceded by its missing
@@ -427,7 +449,9 @@ def teach_chain(tid: str, pid: str, ukms) -> List[str]:
     for c in t["paths"][pid]["footprint"]:
         if sc.score(c, ukm) >= CTRL_CFG.tau_high:
             continue
-        need += [p for p in cs.all_prereqs(c) if p not in known] + [c]
+        need += [p for p in cs.all_prereqs(c) if p not in known
+                 # version 6: prerequisites are taught when they are basic (intro) or used by the solution itself
+                 and (ITEMS.get("version", 1) < 6 or _tier(p, d) == "intro" or p in t["paths"][pid]["footprint"])] + [c]
     depth = cs._depths()
     basic = ["variables", "list_basics", "iteration", "conditionals"]      # teaching order among equally basic ideas
     out = []

@@ -109,14 +109,6 @@
    "answer": "4/3"
   },
   {
-   "id": "W17",
-   "domain": "math",
-   "concept": "complex_analysis",
-   "code": null,
-   "question": "For |z| < 1 the power series 1 + z + z^2 + z^3 + ... equals the function 1/(1 - z). What is its value at z = 2/3?",
-   "answer": "3"
-  },
-  {
    "id": "W12",
    "domain": "math",
    "concept": "generating_functions",
@@ -1027,5 +1019,5 @@
  "expert_swap": {
   "N2_cheap_prices": "H1_climb"
  },
- "warmup_note": "version 6: every math warm-up item matches an idea used by a way of solving the math tasks (W07, W09, W10, W11 of version 3 replaced by W15, W16, W17); W18 (dictionaries, for the stairs task) added for experienced participants"
+ "warmup_note": "version 6: every math warm-up item matches an idea used by a way of solving the math tasks (W07, W09, W10, W11 of version 3 replaced by W15 and W16); W18 (dictionaries, for the stairs task) added for experienced participants"
 }
