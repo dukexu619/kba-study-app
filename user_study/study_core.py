@@ -183,11 +183,13 @@ CS = DOM["code"]["cs"]          # kept for backwards compatibility
 # background self-ratings: (label shown, key, domain). Some keys stand for a group of concepts (GROUPS).
 SELF_RATED = [("Python basics (variables, if/else, for loops, lists)", "basics", "code"),
               ("Python list comprehensions, e.g. [x for x in a if x > 0]", "comprehension", "code"),
+              ("Recursion and dynamic programming (e.g. counting the ways to climb stairs)", "dp", "code"),
               ("School algebra (solving equations, fractions)", "math_basics", "math"),
               ("Counting and combinations ('n choose k')", "math_counting", "math"),
               ("Sums of sequences (arithmetic and geometric series)", "math_series", "math"),
               ("Advanced math (complex numbers/analysis, generating functions, calculus)", "math_advanced", "math")]
 GROUPS = {"basics": ["variables", "conditionals", "iteration", "list_basics"],
+          "dp": ["recursion", "memoization", "dynamic_programming"],
           "math_basics": ["arithmetic", "basic_algebra", "fractions"],
           "math_counting": ["counting", "combinatorics"],
           "math_series": ["sequences_series", "geometric_series"],
@@ -253,7 +255,25 @@ def _targets(key: str, domain: str) -> List[str]:
     return [c for c in cids if c in DOM[domain]["cs"].concepts]
 
 
-def build_ukm(profile_text: str, ratings: Dict[str, int], warm_answers: Dict[str, str]):
+EXPERT_YEARS = "more than 3 years"
+
+
+def is_expert(years: str) -> bool:
+    """Participants with more than 3 years of Python get the harder programming task (version 3)."""
+    return years == EXPERT_YEARS
+
+
+def warmup_items(expert: bool) -> List[Dict]:
+    return [w for w in ITEMS["warmup"] if expert or not w.get("expert")]
+
+
+def expert_queue(queue):
+    """Swap the easier task for the harder one (ITEMS['expert_swap']), keeping the block and assistant."""
+    swap = ITEMS.get("expert_swap", {})
+    return [(b, c, swap.get(t, t)) for b, c, t in queue]
+
+
+def build_ukm(profile_text: str, ratings: Dict[str, int], warm_answers: Dict[str, str], expert: bool = False):
     """One UKM per domain from (i) the free-text profile, (ii) self-ratings 1-5, (iii) the warm-up answers."""
     ukms = {}
     # the profile prior matches concept names in the text; add the English name of any Chinese term found
@@ -270,7 +290,7 @@ def build_ukm(profile_text: str, ratings: Dict[str, int], warm_answers: Dict[str
             for c in _targets(key, d):
                 ukms[d].update(Evidence(c, +1 if r > 3 else -1, SELF_STRENGTH * abs(r - 3) / 2, "self_rating"))
     used = []
-    for w in ITEMS["warmup"]:
+    for w in warmup_items(expert):
         ok = grade(warm_answers.get(w["id"], ""), w["answer"])
         for c in _targets(w["concept"], w["domain"]):
             ukms[w["domain"]].update(Evidence(c, +1 if ok else -1, WARMUP_STRENGTH, "warmup"))

@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "warmup": [
   {
    "id": "W00",
@@ -40,6 +40,24 @@
    "code": "print([x * 2 for x in [1, 2, 3]])",
    "question": "What does this code print?",
    "answer": "[2, 4, 6]"
+  },
+  {
+   "id": "W13",
+   "domain": "code",
+   "concept": "recursion",
+   "code": "def f(n):\n    if n == 0:\n        return 1\n    return n * f(n - 1)\nprint(f(4))",
+   "expert": true,
+   "question": "What does this code print?",
+   "answer": "24"
+  },
+  {
+   "id": "W14",
+   "domain": "code",
+   "concept": "dp",
+   "code": "d = [0, 1]\nfor i in range(2, 6):\n    d.append(d[i - 1] + 2 * d[i - 2])\nprint(d[5])",
+   "expert": true,
+   "question": "What does this code print?",
+   "answer": "11"
   },
   {
    "id": "W05",
@@ -301,6 +319,103 @@
     "maintain_code"
    ]
   },
+  "H1_climb": {
+   "domain": "code",
+   "prompt": "Return the number of different ways to climb a staircase of `n` steps (n >= 1) if you take 1 or 2 steps at a time.",
+   "entry": "climb",
+   "paths": {
+    "dp": {
+     "solution": "def climb(n):\n    a, b = 1, 1             # ways to reach step 0 and step 1\n    for _ in range(n - 1):  # build up one step at a time\n        a, b = b, a + b     # ways(i) = ways(i-1) + ways(i-2)\n    return b                # ways to reach step n\n",
+     "solution_zh": "def climb(n):\n    a, b = 1, 1             # 到达第 0 级和第 1 级的走法数\n    for _ in range(n - 1):  # 一级一级往上推\n        a, b = b, a + b     # 走法(i) = 走法(i-1) + 走法(i-2)\n    return b                # 到达第 n 级的走法数\n",
+     "quality": 0.95,
+     "footprint": [
+      "variables",
+      "iteration",
+      "dynamic_programming"
+     ],
+     "desc": "bottom-up dynamic programming with two running values",
+     "questions": [
+      {
+       "question": "What does climb(5) return?",
+       "answer": "8"
+      },
+      {
+       "question": "For climb(4): what are a and b right after the loop has run twice? (type them like `2 3`)",
+       "answer": "2 3"
+      }
+     ],
+     "mc": {
+      "question": "Why does this version stay fast even for n = 1000?",
+      "options": [
+       {
+        "label": "A",
+        "text": "It is not fast: it tries every possible path"
+       },
+       {
+        "label": "B",
+        "text": "The loop stops early once b gets large"
+       },
+       {
+        "label": "C",
+        "text": "Each round reuses the two previous answers, so it only runs about n rounds"
+       },
+       {
+        "label": "D",
+        "text": "Python remembers the results automatically"
+       }
+      ],
+      "answer": "C"
+     }
+    },
+    "rec": {
+     "solution": "def climb(n, memo=None):\n    if memo is None:\n        memo = {}               # answers found so far\n    if n <= 2:\n        return n                # 1 way for 1 step, 2 ways for 2 steps\n    if n not in memo:           # not computed yet?\n        memo[n] = climb(n - 1, memo) + climb(n - 2, memo)\n    return memo[n]              # reuse the stored answer\n",
+     "solution_zh": "def climb(n, memo=None):\n    if memo is None:\n        memo = {}               # 已经算出的答案\n    if n <= 2:\n        return n                # 1 级有 1 种走法，2 级有 2 种\n    if n not in memo:           # 还没算过？\n        memo[n] = climb(n - 1, memo) + climb(n - 2, memo)\n    return memo[n]              # 直接用存下的答案\n",
+     "quality": 0.65,
+     "footprint": [
+      "conditionals",
+      "dict",
+      "recursion",
+      "memoization"
+     ],
+     "desc": "recursion with a memo dictionary",
+     "questions": [
+      {
+       "question": "What does climb(5) return?",
+       "answer": "8"
+      },
+      {
+       "question": "After calling climb(5) with an empty memo, which values of n are stored in memo?",
+       "answer": "[3, 4, 5]"
+      }
+     ],
+     "mc": {
+      "question": "Why does this version stay fast for n = 30, unlike plain recursion?",
+      "options": [
+       {
+        "label": "A",
+        "text": "It is not fast: it tries every possible path"
+       },
+       {
+        "label": "B",
+        "text": "The line `if n <= 2: return n` skips most of the calls"
+       },
+       {
+        "label": "C",
+        "text": "memo stores each answer, so each n is computed only once"
+       },
+       {
+        "label": "D",
+        "text": "Recursion is always fast in Python"
+       }
+      ],
+      "answer": "C"
+     }
+    }
+   },
+   "ownership": [
+    "maintain_code"
+   ]
+  },
   "M3_geom": {
    "domain": "math",
    "prompt": "Sum the infinite series 1 + 1/2 + 1/4 + 1/8 + ...",
@@ -320,10 +435,32 @@
        "answer": "3/2"
       },
       {
-       "question": "What is 4 + 2 + 1 + 1/2 + 1/4 + ... (forever)?",
-       "answer": "8"
+       "question": "What is 1 - 1/2 + 1/4 - 1/8 + ... (forever)?",
+       "answer": "2/3"
       }
-     ]
+     ],
+     "mc": {
+      "question": "Which of these sums, continued forever, adds up to a finite number?",
+      "options": [
+       {
+        "label": "A",
+        "text": "1 + 2 + 4 + 8 + ..."
+       },
+       {
+        "label": "B",
+        "text": "1 + 1/2 + 1/4 + 1/8 + ..."
+       },
+       {
+        "label": "C",
+        "text": "1 + 1 + 1 + 1 + ..."
+       },
+       {
+        "label": "D",
+        "text": "None of them"
+       }
+      ],
+      "answer": "B"
+     }
     },
     "elementary": {
      "solution": "Let S = 1 + 1/2 + 1/4 + ... Then S/2 = 1/2 + 1/4 + ..., so S - S/2 = 1, giving S = 2.",
@@ -339,10 +476,32 @@
        "answer": "3/2"
       },
       {
-       "question": "What is 4 + 2 + 1 + 1/2 + 1/4 + ... (forever)?",
-       "answer": "8"
+       "question": "What is 1 - 1/2 + 1/4 - 1/8 + ... (forever)?",
+       "answer": "2/3"
       }
-     ]
+     ],
+     "mc": {
+      "question": "Which of these sums, continued forever, adds up to a finite number?",
+      "options": [
+       {
+        "label": "A",
+        "text": "1 + 2 + 4 + 8 + ..."
+       },
+       {
+        "label": "B",
+        "text": "1 + 1/2 + 1/4 + 1/8 + ..."
+       },
+       {
+        "label": "C",
+        "text": "1 + 1 + 1 + 1 + ..."
+       },
+       {
+        "label": "D",
+        "text": "None of them"
+       }
+      ],
+      "answer": "B"
+     }
     }
    }
   },
@@ -365,10 +524,32 @@
        "answer": "66"
       },
       {
-       "question": "In a league of 8 teams, every pair of teams plays each other twice. How many games are played?",
-       "answer": "56"
+       "question": "In how many ways can you choose a committee of 3 people out of 6?",
+       "answer": "20"
       }
-     ]
+     ],
+     "mc": {
+      "question": "Why is the number of handshakes among n people n x (n - 1) / 2 and not n x (n - 1)?",
+      "options": [
+       {
+        "label": "A",
+        "text": "The last person has nobody left to shake hands with"
+       },
+       {
+        "label": "B",
+        "text": "Nobody shakes their own hand"
+       },
+       {
+        "label": "C",
+        "text": "n x (n - 1) counts every handshake twice, once from each of the two people"
+       },
+       {
+        "label": "D",
+        "text": "n x (n - 1) only works when n is even"
+       }
+      ],
+      "answer": "C"
+     }
     },
     "elementary": {
      "solution": "Each handshake is a pair of people, so count pairs: C(10,2) = 10x9/2 = 45.",
@@ -384,10 +565,32 @@
        "answer": "66"
       },
       {
-       "question": "In a league of 8 teams, every pair of teams plays each other twice. How many games are played?",
-       "answer": "56"
+       "question": "In how many ways can you choose a committee of 3 people out of 6?",
+       "answer": "20"
       }
-     ]
+     ],
+     "mc": {
+      "question": "Why is the number of handshakes among n people n x (n - 1) / 2 and not n x (n - 1)?",
+      "options": [
+       {
+        "label": "A",
+        "text": "The last person has nobody left to shake hands with"
+       },
+       {
+        "label": "B",
+        "text": "Nobody shakes their own hand"
+       },
+       {
+        "label": "C",
+        "text": "n x (n - 1) counts every handshake twice, once from each of the two people"
+       },
+       {
+        "label": "D",
+        "text": "n x (n - 1) only works when n is even"
+       }
+      ],
+      "answer": "C"
+     }
     }
    }
   }
@@ -610,6 +813,180 @@
     "answer": "A"
    }
   },
+  "dict": {
+   "text": "A dictionary stores pairs of key and value, like a phone book. `memo = {}` is an empty dictionary, `memo[3] = 3` stores the value 3 under the key 3, `memo[3]` reads it back, and `3 in memo` checks whether the key 3 is stored.",
+   "example": "memo = {}\nmemo[3] = 3\nprint(memo[3])   # prints 3\nprint(4 in memo) # prints False",
+   "steps": [
+    "`memo = {}`: an empty dictionary",
+    "`memo[3] = 3`: store 3 under the key 3, memo is `{3: 3}`",
+    "`memo[3]`: read the value stored under 3, which is 3",
+    "`4 in memo`: no value is stored under 4, so False"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "W3Schools: Python dictionaries",
+      "url": "https://www.w3schools.com/python/python_dictionaries.asp"
+     }
+    ],
+    "zh": [
+     {
+      "title": "菜鸟教程《Python3 字典》·「访问字典里的值」",
+      "url": "https://www.runoob.com/python3/python3-dictionary.html#:~:text=%E8%AE%BF%E9%97%AE%E5%AD%97%E5%85%B8%E9%87%8C%E7%9A%84%E5%80%BC"
+     },
+     {
+      "title": "菜鸟教程《Python3 字典》·「修改字典」",
+      "url": "https://www.runoob.com/python3/python3-dictionary.html#:~:text=%E4%BF%AE%E6%94%B9%E5%AD%97%E5%85%B8"
+     }
+    ]
+   },
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "After `d = {}` and then `d['a'] = 5`, what is `'a' in d`?",
+    "options": [
+     {
+      "label": "A",
+      "text": "True"
+     },
+     {
+      "label": "B",
+      "text": "False"
+     },
+     {
+      "label": "C",
+      "text": "5"
+     }
+    ],
+    "answer": "A"
+   }
+  },
+  "recursion": {
+   "text": "A recursive function calls itself on a smaller version of the same problem. It needs a stopping case that answers directly, such as `if n <= 2: return n`. Every other call breaks the problem into smaller ones until it reaches the stopping case.",
+   "example": "def countdown(n):\n    if n == 0:          # stopping case\n        return\n    print(n)\n    countdown(n - 1)    # the same function, with a smaller n\n\ncountdown(3)   # prints 3, 2, 1",
+   "steps": [
+    "countdown(3): prints 3, then calls countdown(2)",
+    "countdown(2): prints 2, then calls countdown(1)",
+    "countdown(1): prints 1, then calls countdown(0)",
+    "countdown(0): n is 0, the stopping case, so it stops"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "W3Schools: Python recursion",
+      "url": "https://www.w3schools.com/python/python_recursion.asp"
+     }
+    ],
+    "zh": [
+     {
+      "title": "OI Wiki《递归 & 分治》",
+      "url": "https://oi-wiki.org/basic/divide-and-conquer/"
+     }
+    ]
+   },
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "With `def f(n): return 0 if n == 0 else n + f(n - 1)`, what is f(3)?",
+    "options": [
+     {
+      "label": "A",
+      "text": "6"
+     },
+     {
+      "label": "B",
+      "text": "0"
+     },
+     {
+      "label": "C",
+      "text": "3"
+     }
+    ],
+    "answer": "A"
+   }
+  },
+  "memoization": {
+   "text": "Memoization means remembering answers you have already computed, usually in a dictionary, so the same sub-problem is never computed twice. Before computing f(n), look it up; if it is there, reuse it; if not, compute it once and store it.",
+   "example": "memo = {}\ndef square(n):\n    if n not in memo:      # not computed yet?\n        memo[n] = n * n    # compute once and store it\n    return memo[n]         # reuse the stored answer\n\nsquare(4)\nsquare(4)   # the second call only looks up 16",
+   "steps": [
+    "first square(4): 4 is not in memo, so compute 16 and store it",
+    "second square(4): 4 is in memo, so return 16 straight away"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "Wikipedia: Memoization",
+      "url": "https://en.wikipedia.org/wiki/Memoization"
+     }
+    ],
+    "zh": [
+     {
+      "title": "OI Wiki《记忆化搜索》",
+      "url": "https://oi-wiki.org/dp/memo/"
+     }
+    ]
+   },
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "With memoization, how many times is climb(3) actually worked out when you call climb(6)?",
+    "options": [
+     {
+      "label": "A",
+      "text": "Three times"
+     },
+     {
+      "label": "B",
+      "text": "Twice"
+     },
+     {
+      "label": "C",
+      "text": "Once"
+     }
+    ],
+    "answer": "C"
+   }
+  },
+  "dynamic_programming": {
+   "text": "Dynamic programming solves a big problem by building it up from smaller ones and reusing their answers. For the stairs: your last move onto step n is either 1 step (from step n-1) or 2 steps (from step n-2), so ways(n) = ways(n-1) + ways(n-2). Start at the bottom and work upwards, keeping only the answers you still need.",
+   "example": "ways = [1, 1]                  # ways to reach step 0 and step 1\nfor i in range(2, 5):\n    ways.append(ways[i - 1] + ways[i - 2])\nprint(ways)   # prints [1, 1, 2, 3, 5]",
+   "steps": [
+    "step 2: ways(1) + ways(0) = 1 + 1 = 2",
+    "step 3: ways(2) + ways(1) = 2 + 1 = 3",
+    "step 4: ways(3) + ways(2) = 3 + 2 = 5",
+    "each new answer only needs the two answers just before it"
+   ],
+   "links": {
+    "en": [
+     {
+      "title": "Wikipedia: Dynamic programming",
+      "url": "https://en.wikipedia.org/wiki/Dynamic_programming"
+     }
+    ],
+    "zh": [
+     {
+      "title": "OI Wiki《动态规划基础》",
+      "url": "https://oi-wiki.org/dp/basic/"
+     }
+    ]
+   },
+   "source": "written for this study (v2)",
+   "check": {
+    "question": "If ways(6) = 13 and ways(7) = 21, what is ways(8)?",
+    "options": [
+     {
+      "label": "A",
+      "text": "21"
+     },
+     {
+      "label": "B",
+      "text": "273"
+     },
+     {
+      "label": "C",
+      "text": "34"
+     }
+    ],
+    "answer": "C"
+   }
+  },
   "geometric_series": {
    "text": "A geometric series adds numbers where each term is the previous one multiplied by the same ratio, like 1, 1/2, 1/4, ... When the ratio is between -1 and 1 the terms shrink fast enough that the infinite sum settles on a finite value.",
    "source": "written for this study"
@@ -644,5 +1021,8 @@
    "N2_cheap_prices",
    "M5_handshakes"
   ]
- ]
+ ],
+ "expert_swap": {
+  "N2_cheap_prices": "H1_climb"
+ }
 }

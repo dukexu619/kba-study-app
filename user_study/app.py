@@ -379,6 +379,11 @@ elif ss.step == "background":
         years = i18n.UI["en"]["years"][T("years").index(years_local)]
         ss.profile, ss.years, ss.ratings = profile, years, ratings
         L("background", profile=profile, years=years, ratings=ratings)
+        if S.is_expert(years):                 # version 3: the harder programming task for experienced programmers
+            ss.task_queue = S.expert_queue(ss.task_queue)
+            for blk in ss.assign["blocks"]:
+                blk["tasks"] = [S.ITEMS.get("expert_swap", {}).get(t, t) for t in blk["tasks"]]
+            L("assignment_update", expert=True, assignment=ss.assign)
         ss.t_warm = time.time()
         go("warmup")
 
@@ -388,7 +393,7 @@ elif ss.step == "warmup":
     st.markdown(T("warm_intro"))
     with st.form("warm"):
         ans, dk = {}, {}
-        for k, w in enumerate(S.ITEMS["warmup"]):
+        for k, w in enumerate(S.warmup_items(S.is_expert(ss.get("years", "")))):
             if w["domain"] == "code":
                 st.markdown(f"**{k + 1}.** {T('warm_code_q')}")
                 st.code(w["code"], language="python")
@@ -401,7 +406,7 @@ elif ss.step == "warmup":
         ok = st.form_submit_button(T("continue"))
     if ok:
         ans = {i: ("" if dk[i] else a) for i, a in ans.items()}
-        ukm, used = S.build_ukm(ss.profile, ss.ratings, ans)
+        ukm, used = S.build_ukm(ss.profile, ss.ratings, ans, expert=S.is_expert(ss.get("years", "")))
         ss.ukm = ukm
         ss.focus_prev = read_focus(fraw) if read_focus(fraw)["away_n"] is not None else {"away_n": 0, "away_s": 0.0}
         L("warmup", answers=ans, dont_know=[i for i, v in dk.items() if v], graded=used, seconds=round(time.time() - ss.t_warm, 1), ukm=S.snapshot(ukm),
@@ -585,14 +590,14 @@ elif ss.step == "tests":
         for k, q in enumerate(path["questions"]):
             qa.append(st.text_input(f"Q{k + 1}. {C_question(q['question'])}", key=f"q_{ss.task_i}_{k}"))
         mc_pick = None
-        if is_code and path.get("mc"):
+        if path.get("mc"):
             mc = path["mc"]
             mc_lab = {f"{o['label']}. {C_question(o['text'])}": o["label"] for o in mc["options"]}
             mc_pick = mc_lab.get(st.radio(f"Q{len(qa) + 1}. {C_question(mc['question'])}", list(mc_lab), index=None,
                                           key=f"mc_{ss.task_i}"))
         fraw = focus_field(f"tests_{ss.task_i}")
         ok = st.form_submit_button(T("submit"))
-    if ok and is_code and path.get("mc") and not mc_pick:
+    if ok and path.get("mc") and not mc_pick:
         st.warning(T("need_mc"))
     elif ok:
         corr = [S.grade(a, q["answer"]) for a, q in zip(qa, path["questions"])]

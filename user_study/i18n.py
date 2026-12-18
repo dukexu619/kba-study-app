@@ -231,7 +231,7 @@ UI = {
   "need_rating": "请先选择一个分数。",
   "to_questions": "继续答题（助手的内容将被隐藏）",
   "tests_caption": "第 {i} 题，共 {n} 题：不借助助手回答问题",
-  "math_own": "现在请你自己做下面两道题（不用计算器）。可以写分数，例如 3/2。",
+  "math_own": "现在请你自己做下面几道题（不用计算器）。可以写分数，例如 3/2。",
   "code_own": "请根据上面的代码回答下列问题。列表可以写成 `[80, 99]` 或 `80 99`。",
   "mc_pick": "请选一项",
   "need_mc": "最后一题请选一个选项（不确定就选你觉得最可能的）。",
@@ -314,6 +314,7 @@ UI = {
 SELF_RATED_ZH = {
  "basics": "Python 基础（变量、if/else、for 循环、列表）",
  "comprehension": "Python 列表推导式，例如 [x for x in a if x > 0]",
+ "dp": "递归和动态规划（例如计算爬楼梯有几种走法）",
  "math_basics": "中学代数（解方程、分数）",
  "math_counting": "计数与组合（\"n 选 k\"）",
  "math_series": "数列求和（等差、等比级数）",
@@ -341,6 +342,15 @@ TERMS_ZH = {
 
 # Chinese versions of the explanations (programming ones are translations of the Qwen2.5-7B run-log texts)
 PRIMER_ZH = {
+ "dict": "字典存放的是一对一对的\"键\"和\"值\"，就像电话簿。`memo = {}` 是一个空字典；`memo[3] = 3` 把值 3 存在键 3 下面；"
+         "`memo[3]` 把它读出来；`3 in memo` 检查键 3 有没有存过。",
+ "recursion": "递归函数会调用它自己，去解决同一个问题的一个更小的版本。它需要一个直接给出答案的停止条件，例如 `if n <= 2: return n`。"
+              "其他情况下，它把问题拆成更小的问题，一直拆到停止条件为止。",
+ "memoization": "记忆化就是把已经算过的答案记下来（通常存在字典里），同一个子问题就不会算第二遍。算 f(n) 之前先查一查："
+                "查到了就直接用；没查到就算一次，然后存起来。",
+ "dynamic_programming": "动态规划是把大问题拆成小问题，从小问题一步步往上算，并重复利用已经算出的答案。拿爬楼梯来说：踏上第 n 级的"
+                        "最后一步，要么是从第 n-1 级走 1 级，要么是从第 n-2 级走 2 级，所以 走法(n) = 走法(n-1) + 走法(n-2)。"
+                        "从最低的台阶开始往上算，只保留还需要用到的答案。",
  "variables": "变量就是一个存放数值的名字，像一个贴了标签的盒子。`count = 0` 把 0 放进名叫 count 的盒子里。"
               "`count = count + 1` 的意思是：取出盒子里原来的数，加 1，再把结果放回同一个盒子。",
  "list_basics": "列表按顺序存放多个值，用方括号写：`scores = [70, 40, 90]`。`len(scores)` 告诉你里面有几个值（这里是 3 个）。"
@@ -364,6 +374,13 @@ PRIMER_ZH = {
 
 # the example code of each programming explanation, with Chinese comments
 EXAMPLE_ZH = {
+ "dict": "memo = {}\nmemo[3] = 3\nprint(memo[3])   # 打印 3\nprint(4 in memo) # 打印 False",
+ "recursion": "def countdown(n):\n    if n == 0:          # 停止条件\n        return\n    print(n)\n"
+              "    countdown(n - 1)    # 调用同一个函数，n 变小\n\ncountdown(3)   # 依次打印 3、2、1",
+ "memoization": "memo = {}\ndef square(n):\n    if n not in memo:      # 还没算过？\n        memo[n] = n * n    # 算一次并存起来\n"
+                "    return memo[n]         # 用存下的答案\n\nsquare(4)\nsquare(4)   # 第二次只是查表得到 16",
+ "dynamic_programming": "ways = [1, 1]                  # 到达第 0 级和第 1 级的走法数\nfor i in range(2, 5):\n"
+                        "    ways.append(ways[i - 1] + ways[i - 2])\nprint(ways)   # 打印 [1, 1, 2, 3, 5]",
  "variables": "count = 0\ncount = count + 1\nprint(count)   # 打印 1",
  "list_basics": "a = []\na.append(5)\na.append(8)\nprint(a)        # 打印 [5, 8]\nprint(len(a))   # 打印 2",
  "iteration": "for s in [70, 40, 90]:\n    print(s)   # 依次打印 70、40、90",
@@ -373,6 +390,13 @@ EXAMPLE_ZH = {
 
 # step-by-step walk-through of each example, in Chinese
 STEPS_ZH = {
+ "dict": ["`memo = {}`：一个空字典", "`memo[3] = 3`：把 3 存在键 3 下面，memo 变成 `{3: 3}`",
+          "`memo[3]`：读出键 3 下面的值，是 3", "`4 in memo`：键 4 下面没有存东西，所以是 False"],
+ "recursion": ["countdown(3)：打印 3，然后调用 countdown(2)", "countdown(2)：打印 2，然后调用 countdown(1)",
+               "countdown(1)：打印 1，然后调用 countdown(0)", "countdown(0)：n 是 0，满足停止条件，结束"],
+ "memoization": ["第一次 square(4)：memo 里没有 4，算出 16 并存起来", "第二次 square(4)：memo 里已经有 4，直接返回 16"],
+ "dynamic_programming": ["第 2 级：走法(1) + 走法(0) = 1 + 1 = 2", "第 3 级：走法(2) + 走法(1) = 2 + 1 = 3",
+                         "第 4 级：走法(3) + 走法(2) = 3 + 2 = 5", "每个新答案只需要它前面的两个答案"],
  "variables": ["`count = 0`：名叫 count 的盒子里现在是 0", "`count = count + 1`：把 0 取出来，加 1，再把 1 放回去。count 现在是 1",
                "`print(count)`：显示 1"],
  "list_basics": ["`a = []`：a 是一个空列表 `[]`", "`a.append(5)`：把 5 加到末尾，a 变成 `[5]`",
@@ -386,6 +410,7 @@ STEPS_ZH = {
 }
 
 TASK_PROMPT_ZH = {
+ "H1_climb": "一段楼梯有 `n` 级（n >= 1），每次可以走 1 级或 2 级。返回一共有多少种不同的走法。",
  "N1_count_pass": "数一数列表 `scores` 里有多少个分数大于或等于 60（及格）。",
  "N2_cheap_prices": "返回一个新列表，只包含 `prices` 里低于 100 的价格。",
  "C01_two_sum": "返回 `nums` 中两个数的下标，这两个数相加等于 `target`。",
@@ -408,6 +433,38 @@ SOLUTION_ZH = {
 
 # questions: keyed by the English text in study_items.json
 QUESTION_ZH = {
+ # version 3: harder task for experienced programmers
+ "What does climb(5) return?": "climb(5) 返回什么？",
+ "For climb(4): what are a and b right after the loop has run twice? (type them like `2 3`)":
+   "对于 climb(4)：循环刚执行完两轮时，a 和 b 分别是多少？（写成 `2 3` 这样）",
+ "After calling climb(5) with an empty memo, which values of n are stored in memo?":
+   "用一个空的 memo 调用 climb(5) 之后，memo 里存了哪些 n？",
+ "Why does this version stay fast even for n = 1000?": "为什么这个写法在 n = 1000 时也很快？",
+ "Each round reuses the two previous answers, so it only runs about n rounds": "每一轮都直接用前两个答案，所以只需要大约 n 轮",
+ "Python remembers the results automatically": "Python 会自动记住算过的结果",
+ "The loop stops early once b gets large": "b 变大以后循环会提前停止",
+ "It is not fast: it tries every possible path": "它并不快：它把每一种走法都试了一遍",
+ "Why does this version stay fast for n = 30, unlike plain recursion?": "为什么这个写法在 n = 30 时仍然很快，而普通递归会很慢？",
+ "memo stores each answer, so each n is computed only once": "memo 记下了每个答案，所以每个 n 只算一次",
+ "Recursion is always fast in Python": "在 Python 里递归总是很快",
+ "The line `if n <= 2: return n` skips most of the calls": "`if n <= 2: return n` 这一行跳过了大部分调用",
+ "After `d = {}` and then `d['a'] = 5`, what is `'a' in d`?": "先执行 `d = {}`，再执行 `d['a'] = 5`，`'a' in d` 的结果是什么？",
+ "With `def f(n): return 0 if n == 0 else n + f(n - 1)`, what is f(3)?": "已知 `def f(n): return 0 if n == 0 else n + f(n - 1)`，f(3) 是多少？",
+ "With memoization, how many times is climb(3) actually worked out when you call climb(6)?":
+   "用了记忆化之后，调用 climb(6) 时，climb(3) 实际被计算了几次？",
+ "Once": "1 次", "Twice": "2 次", "Three times": "3 次",
+ "If ways(6) = 13 and ways(7) = 21, what is ways(8)?": "如果 走法(6) = 13，走法(7) = 21，那么 走法(8) 是多少？",
+ # version 3: math questions on different points
+ "What is 1 - 1/2 + 1/4 - 1/8 + ... (forever)?": "1 - 1/2 + 1/4 - 1/8 + …（一直加下去）等于多少？",
+ "Which of these sums, continued forever, adds up to a finite number?": "下面哪一个一直加下去，结果是一个有限的数？",
+ "None of them": "都不是",
+ "In how many ways can you choose a committee of 3 people out of 6?": "从 6 个人里选 3 个人组成小组，一共有多少种选法？",
+ "Why is the number of handshakes among n people n x (n - 1) / 2 and not n x (n - 1)?":
+   "为什么 n 个人互相握手的次数是 n x (n - 1) / 2，而不是 n x (n - 1)？",
+ "n x (n - 1) counts every handshake twice, once from each of the two people": "n x (n - 1) 把每次握手算了两遍，握手的两个人各算一次",
+ "Nobody shakes their own hand": "没有人和自己握手",
+ "The last person has nobody left to shake hands with": "最后一个人已经没有人可以握手了",
+ "n x (n - 1) only works when n is even": "n x (n - 1) 只在 n 是偶数时成立",
  # version 2 programming tasks
  "What does count_pass([55, 60, 90]) return?": "count_pass([55, 60, 90]) 返回什么？",
  "For count_pass([70, 40, 80]): what is the list that is built inside, before len counts it?":
