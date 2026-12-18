@@ -134,6 +134,13 @@ def code_of(tid, pid):
     return p.get("solution_zh", p["solution"]) if zh() else p["solution"]
 
 
+def show_steps(tid, pid):
+    """Version 6: a math method as a numbered derivation (KBA, when the method is new to the user, or on request)."""
+    steps = i18n.MATH_STEPS_ZH[(tid, pid)] if zh() else S.ITEMS["tasks"][tid]["paths"][pid]["steps"]
+    with st.container(border=True):
+        st.markdown("\n".join(f"{i}. {x}" for i, x in enumerate(steps, 1)))
+
+
 def show_solution(domain, tid, pid):
     if domain == "code":
         st.code(code_of(tid, pid), language="python")
@@ -224,14 +231,21 @@ def show_primer(cid, full=True):
     ex = pr.get("example")
     if ex and full:
         ex = i18n.EXAMPLE_ZH.get(cid, ex) if zh() else ex
+        is_code = cid in S.DOM["code"]["cs"].concepts
         st.caption(T("example"))
-        st.code(ex, language="python")
+        if is_code:
+            st.code(ex, language="python")
+        else:                                   # a math example is a formula, not a program
+            with st.container(border=True):
+                st.markdown(ex)
         steps = i18n.STEPS_ZH.get(cid) if zh() else pr.get("steps")
         if steps:
             st.markdown(T("step_by_step") + "\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(steps, 1)))
         links = [f"[{l['title']}]({l['url']})" for l in pr.get("links", {}).get(ss.get("lang", "en"), [])]
-        links.append(f"[{T('tutor')}]({tutor_url(ex)})")
-        st.caption(T("more_help") + " · ".join(links))
+        if is_code:
+            links.append(f"[{T('tutor')}]({tutor_url(ex)})")
+        if links:
+            st.caption(T("more_help") + " · ".join(links))
 
 
 # ------------------------------------------------------------------ 0. researcher setup
@@ -565,25 +579,47 @@ elif ss.step == "assist":
         st.markdown(T("sub_intro"))
     else:
         st.markdown(T("sol_intro"))
-    show_solution(cur["domain"], cur["task"], ss.shown_path)
-    if plan["condition"] == "A" and plan["explain"]:
+    # version 6, math: KBA derives the solution step by step when the method is new or was changed for the user
+    # (SCAFFOLD, SUBSTITUTE, or the participant chose "teach me" / "simpler" after ESCALATE); otherwise it gives the
+    # brief solution, as the standard assistant does, and a step-by-step derivation on request (logged ask_steps)
+    steps_mode = (plan["condition"] == "K" and S.VERSION >= 6 and cur["domain"] == "math"
+                  and (plan["action"] in ("SCAFFOLD", "SUBSTITUTE") or cur.get("escalate_choice") in ("teach", "simple")
+                       or cur.get("asked_steps")))
+    ss.cur["steps_shown"] = bool(steps_mode)
+    if steps_mode:
+        if not cur.get("asked_steps"):
+            st.caption(T("steps_note"))
+        show_steps(cur["task"], ss.shown_path)
+    else:
+        show_solution(cur["domain"], cur["task"], ss.shown_path)
+        if plan["condition"] == "K" and S.VERSION >= 6 and cur["domain"] == "math":
+            if st.button(T("ask_steps"), key=f"asksteps_{ss.task_i}"):
+                ss.cur["asked_steps"] = True
+                L("ask_steps", task=cur["task"], path=ss.shown_path, action=plan["action"])
+                rerun_saved()
+    if plan["condition"] == "A" and plan["explain"] and S.VERSION < 6:
+        # version 6: the standard assistant gives its solution as it is (its comments or text explain the steps),
+        # with no separate explanation of ideas, whoever the user is
         st.markdown(T("expl_head"))
         for c in plan["explain"]:
-            show_primer(c, full=S.VERSION < 6)     # version 6: the standard assistant adds only a short note
+            show_primer(c)
     if plan["condition"] == "K" and S.VERSION >= 6:
         # version 6: KBA's help stays available on request, whatever it decided (logged as ask_explain / show_advanced)
         # the same short note as the standard assistant gives (its rule applied to the method shown), for the
         # ideas not already taught on this task; full explanations with example and steps on request
         taught = [c["concept"] for c in ss.checks[:ss.check_i] if c["concept"] not in cur.get("skipped", [])]
-        note = S.short_note(cur["task"], ss.shown_path, exclude=taught)
+        note = []      # like the standard assistant, no separate explanation unless the participant asks for one
         ss.cur["note"] = note
-        req = S.on_request(cur["task"], ss.shown_path, exclude=taught)
+        passed = [r["concept"] for r in ss.check_results if r["pass"]]
+        req = S.on_request(cur["task"], ss.shown_path, exclude=passed)
+        # offer the button only if pressing it shows something not already on the page
+        more = any(S.has_more(c) for c in req["main"] + req["basics"]) or bool(set(req["main"] + req["basics"]) - set(note))
         if not cur.get("asked_explain"):
             if note:
                 st.markdown(T("expl_head"))
                 for c in note:
                     show_primer(c, full=False)
-            if req["main"] and st.button(T("ask_more") if note else T("ask_explain"), key=f"askx_{ss.task_i}"):
+            if req["main"] and more and st.button(T("ask_more") if note else T("ask_explain"), key=f"askx_{ss.task_i}"):
                 ss.cur["asked_explain"] = req["main"] + req["basics"]
                 L("ask_explain", task=cur["task"], path=ss.shown_path, concepts=ss.cur["asked_explain"],
                   action=plan["action"])
@@ -606,9 +642,7 @@ elif ss.step == "assist":
                     rerun_saved()
             else:
                 st.markdown(T("adv_head"))
-                show_solution(cur["domain"], cur["task"], best)
-                for c in S.short_note(cur["task"], best):
-                    show_primer(c, full=False)
+                show_solution(cur["domain"], cur["task"], best)     # as the standard assistant shows it: no notes
     elif plan["condition"] == "K" and plan["action"] == "SUBSTITUTE" and plan["alt_path"]:
         adv = [C_concept(c, cur["domain"]) for c in task["paths"][plan["alt_path"]]["footprint"]
                if S._tier(c, cur["domain"]) != "intro"]
@@ -625,9 +659,9 @@ elif ss.step == "assist":
                                     "path": ss.shown_path, "explain": ((list(plan["explain"]) if S.VERSION < 6 else [])
                                                 + [c for c in plan["scaffold"] if c not in cur.get("skipped", [])]
                                                 + list(cur.get("asked_explain", []))),
-                                    "explain_short": ([] if S.VERSION < 6 else list(plan["explain"]) if plan["condition"] == "A"
-                                                      else [] if cur.get("asked_explain") else list(cur.get("note", []))),
+                                    "explain_short": [] if cur.get("asked_explain") else list(cur.get("note", [])),
                                     "asked_explain": bool(cur.get("asked_explain")), "advanced": cur.get("asked_advanced"),
+                                    "steps": bool(cur.get("steps_shown")),
                                     "checks": list(ss.check_results), "escalate_choice": cur.get("escalate_choice")})
         ss.t_tests = time.time()
         go("tests")
@@ -703,7 +737,10 @@ elif ss.step == "final":
                     st.caption(T("rv_check", res=T("rv_right") if c["pass"] else T("rv_wrong")))
                 if r.get("asked_explain"):
                     st.caption(T("rv_asked"))
-                show_solution(r["domain"], r["task"], r["path"])
+                if r.get("steps"):
+                    show_steps(r["task"], r["path"])
+                else:
+                    show_solution(r["domain"], r["task"], r["path"])
                 for c in r.get("explain_short", []):
                     show_primer(c, full=False)
                 for c in r["explain"]:

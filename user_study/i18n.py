@@ -56,6 +56,8 @@ UI = {
   "tutor": "Run this example step by step in Python Tutor (opens a new tab)",
   "review_basics": "Want to review the more basic ideas this builds on first?",
   "skip_teach": "I already know this: skip to the solution",
+  "ask_steps": "Show me the derivation step by step",
+  "steps_note": "Step by step:",
   "ask_explain": "Explain the ideas this solution uses",
   "ask_more": "Explain in more detail (with an example, step by step)",
   "rv_short": "Showed the solution with a short note on its key idea.",
@@ -219,6 +221,8 @@ UI = {
   "tutor": "在 Python Tutor 里一步步运行这个例子（新标签页打开）",
   "review_basics": "想先复习一下它用到的更基础的内容吗？",
   "skip_teach": "我已经会了，跳过讲解，直接看解答",
+  "ask_steps": "一步一步推给我看",
+  "steps_note": "一步一步推导：",
   "ask_explain": "给我讲讲这个解法用到的思路",
   "ask_more": "给我详细讲讲（附例子，一步一步看）",
   "rv_short": "给出了解答，并简短说明了用到的关键概念。",
@@ -395,6 +399,13 @@ PRIMER_ZH = {
 
 # the example code of each programming explanation, with Chinese comments
 EXAMPLE_ZH = {
+ # version 6: math ideas
+ "geometric_series": "3 + 3/2 + 3/4 + 3/8 + …  =  3 / (1 − 1/2)  =  6",
+ "complex_analysis": "f(z) = 1 + z + z² + z³ + …  =  1/(1 − z)（当 |z| < 1 时）；  f(2/5) = 1/(1 − 2/5) = 5/3",
+ "combinatorics": "从 A、B、C、D 四个人里选 2 个：AB、AC、AD、BC、BD、CD  →  6 种 = 4 × 3 / 2",
+ "generating_functions": "(1 + x)³ = (1 + x)(1 + x)(1 + x) = 1 + 3x + 3x² + x³",
+ "algebraic_manipulation": "x = 4 + x/2",
+ "sequences_series": "1 + 2 + 3 + 4 + 5 = 15",
  "dict": "memo = {}\nmemo[3] = 3\nprint(memo[3])   # 打印 3\nprint(4 in memo) # 打印 False",
  "recursion": "def countdown(n):\n    if n == 0:          # 停止条件\n        return\n    print(n)\n"
               "    countdown(n - 1)    # 调用同一个函数，n 变小\n\ncountdown(3)   # 依次打印 3、2、1",
@@ -411,6 +422,29 @@ EXAMPLE_ZH = {
 
 # step-by-step walk-through of each example, in Chinese
 STEPS_ZH = {
+ # version 6: math ideas
+ "geometric_series": ["首项 a = 3；公比 r = 1/2（每一项都是前一项乘 1/2）",
+                      "r 在 −1 和 1 之间，各项缩小得足够快，所以无穷多项的和是一个有限的数",
+                      "和 = a / (1 − r) = 3 / (1/2) = 6",
+                      "验证：累加的结果 3、4.5、5.25、5.625、… 越来越接近 6"],
+ "complex_analysis": ["(1 − z)(1 + z + … + zⁿ) = 1 − zⁿ⁺¹：把它乘开，中间的项全部抵消",
+                      "当 |z| < 1 时，n 越大，zⁿ⁺¹ 越接近 0",
+                      "所以无穷和 1 + z + z² + … 等于 1/(1 − z)，但只在 |z| < 1 的范围里成立",
+                      "z = 2/5 在这个范围里，所以可以直接代进公式：1/(3/5) = 5/3"],
+ "combinatorics": ["第一个人：4 种选法；第二个人：3 种选法；按先后顺序一共 4 × 3 = 12 种",
+                   "每一对都被数了两次（先 A 后 B，和先 B 后 A）",
+                   "所以一共有 12 / 2 = 6 对，记作 C(4, 2)",
+                   "一般地，从 n 个里选 2 个：C(n, 2) = n × (n − 1) / 2"],
+ "generating_functions": ["乘开的意思是：从 3 个括号里各取 1 或 x，再把取到的乘起来",
+                          "恰好有 2 个括号取了 x 时，得到 x²",
+                          "从 3 个括号里选出这 2 个有 3 种选法，所以 x² 的系数是 3 = C(3, 2)",
+                          "所以，读出一个系数就回答了一个计数问题"],
+ "algebraic_manipulation": ["等式两边都减去 x/2：x − x/2 = 4", "x − x/2 就是 x/2，所以 x/2 = 4",
+                            "两边都乘 2：x = 8", "验证：4 + 8/2 = 8，正确"],
+ "sequences_series": ["数列是按顺序排好的一串数：1、2、3、4、5",
+                      "级数是把它们加起来；一路累加的结果是 1、3、6、10、15（叫作部分和）",
+                      "最后一个累加结果 15 就是总和",
+                      "无穷级数只有在部分和最终稳定到一个数时，才有确定的值"],
  "dict": ["`memo = {}`：一个空字典", "`memo[3] = 3`：把 3 存在键 3 下面，memo 变成 `{3: 3}`",
           "`memo[3]`：读出键 3 下面的值，是 3", "`4 in memo`：键 4 下面没有存东西，所以是 False"],
  "recursion": ["countdown(3)：打印 3，然后调用 countdown(2)", "countdown(2)：打印 2，然后调用 countdown(1)",
@@ -446,7 +480,7 @@ MODIFY_ZH = {
 }
 
 SOLUTION_ZH = {
- ("M3_geom", "over_derived"): "把 f(z) = Σ z^k = 1/(1−z) 看作 |z| < 1 上的解析函数；通过解析延拓，并在 z = 1/2 处考察留数结构，可得这个级数的和为 2。",
+ ("M3_geom", "over_derived"): "把 f(z) = Σ z^k 看作 |z| < 1 上的解析函数，它在那里等于 1/(1 − z)。z = 1/2 在这个圆盘内，所以级数的和是 f(1/2) = 1/(1 − 1/2) = 2。",
  ("M3_geom", "elementary"): "设 S = 1 + 1/2 + 1/4 + …，则 S/2 = 1/2 + 1/4 + …，所以 S − S/2 = 1，得到 S = 2。",
  ("M5_handshakes", "over_derived"): "每次握手就是从 10 个人里选 2 个人，所以答案是组合数 C(10, 2)。由二项式定理，它是 (1 + x)^10 = Σ C(10, k) x^k 展开后 x² 的系数：10 个因子 (1 + x) 各取 1 或 x，取到 x² 的方式就是从 10 个因子里选 2 个。所以 C(10, 2) = 10!/(2! × 8!) = 45。",
  ("M5_handshakes", "elementary"): "每次握手就是一对人，所以只要数有多少对：C(10,2) = 10 × 9 / 2 = 45。",
@@ -454,6 +488,14 @@ SOLUTION_ZH = {
 
 # questions: keyed by the English text in study_items.json
 QUESTION_ZH = {
+ # version 6: check questions of the math ideas
+ "What is 1 + 1/5 + 1/25 + 1/125 + ... (forever)?": "1 + 1/5 + 1/25 + 1/125 + …（一直加下去）等于多少？",
+ "For which numbers z can you replace 1 + z + z^2 + ... by 1/(1 - z)?": "对哪些数 z，可以把 1 + z + z² + … 换成 1/(1 − z)？",
+ "for any z": "任何 z 都可以", "only when |z| < 1": "只在 |z| < 1 时", "only when z > 1": "只在 z > 1 时",
+ "In how many ways can you choose 2 of 5 books (the order does not matter)?": "从 5 本书里选 2 本（不计顺序），有多少种选法？",
+ "What is the coefficient of x^3 in (1 + x)^5?": "(1 + x)⁵ 展开后，x³ 的系数是多少？",
+ "If S - S/4 = 3, what is S?": "如果 S − S/4 = 3，S 等于多少？",
+ "What are the running totals (partial sums) of 2 + 4 + 6?": "2 + 4 + 6 一路累加的结果（部分和）是什么？",
  "Each of 4 people sends a card to every other person. How many cards are sent?": "4 个人，每个人给其他每个人各寄一张卡片。一共寄出多少张卡片？",
  "What is 1 + 1/4 + 1/16 + 1/64 + ... (forever)?": "1 + 1/4 + 1/16 + 1/64 + …（一直加下去）等于多少？",
  "With the memo version of square above, you call square(4) three times. How many times is n * n actually worked out?":
@@ -537,4 +579,31 @@ QUESTION_ZH = {
    "12 个人开会，每个人都和其他每个人握一次手。一共握多少次手？",
  "In a league of 8 teams, every pair of teams plays each other twice. How many games are played?":
    "一个联赛有 8 支球队，每两支球队之间要比赛两场。一共要赛多少场？",
+}
+
+
+# version 6: numbered derivations of the math methods (KBA shows them when the method is new to the user)
+MATH_STEPS_ZH = {
+ ("M3_geom", "over_derived"): [
+  "这个级数就是 1 + z + z² + …，其中 z = 1/2。",
+  "当 |z| < 1 时，这个无穷和等于 1/(1 − z)，因为 (1 − z)(1 + z + … + zⁿ) = 1 − zⁿ⁺¹，而 zⁿ⁺¹ 会缩小到 0。",
+  "|1/2| < 1，所以这里可以用这个公式。",
+  "代入 z = 1/2：1/(1 − 1/2) = 1/(1/2) = 2。",
+  "验证：累加的结果 1、1.5、1.75、1.875、… 越来越接近 2。"],
+ ("M3_geom", "elementary"): [
+  "把这个和记作 S：S = 1 + 1/2 + 1/4 + 1/8 + …",
+  "每一项都除以 2：S/2 = 1/2 + 1/4 + 1/8 + …",
+  "S/2 正好是 S 去掉第一项 1，所以 S − S/2 = 1。",
+  "S − S/2 就是 S/2，所以 S/2 = 1，S = 2。",
+  "验证：累加的结果 1、1.5、1.75、1.875、… 越来越接近 2。"],
+ ("M5_handshakes", "over_derived"): [
+  "一次握手就是从 10 个人里选 2 个人，不计顺序。",
+  "由二项式定理，(1 + x)¹⁰ = Σ C(10, k) xᵏ：xᵏ 的系数就是从 10 个括号里选出 k 个取 x 的方法数。",
+  "所以握手次数就是 x² 的系数：C(10, 2)。",
+  "C(10, 2) = 10!/(2! × 8!) = (10 × 9)/(2 × 1) = 45。"],
+ ("M5_handshakes", "elementary"): [
+  "10 个人里，每个人都和另外 9 个人握手：10 × 9 = 90。",
+  "这样每次握手都被数了两次（A 和 B 握，B 和 A 握）。",
+  "所以握手次数是 90 / 2 = 45。",
+  "用 3 个人 A、B、C 验证：3 × 2 / 2 = 3 次握手（AB、AC、BC）。"],
 }

@@ -431,12 +431,19 @@ def short_note(tid: str, pid: str, exclude=()) -> List[str]:
 
 def on_request(tid: str, pid: str, exclude=()) -> Dict[str, List[str]]:
     """Version 6: explanations a participant can ask KBA for on the solution page. 'main': the method's own ideas
-    above the intro tier (or its intro ideas when it has none above); 'basics': its intro ideas, shown folded.
-    Only ideas that have an explanation and were not already taught for this task."""
+    above the intro tier, except those in `exclude` (taught on this task with a passed check); an idea whose check
+    was failed stays in, so it can be explained again. Without such ideas, 'main' is the intro ideas.
+    'basics': the intro ideas, shown folded. Only ideas that have an explanation."""
     t = ITEMS["tasks"][tid]; d = t["domain"]
-    fp = [c for c in t["paths"][pid]["footprint"] if c in ITEMS["primers"] and c not in exclude]
-    adv = [c for c in fp if _tier(c, d) != "intro"]
-    return {"main": adv or fp, "basics": [c for c in fp if c not in adv] if adv else []}
+    fp = [c for c in t["paths"][pid]["footprint"] if c in ITEMS["primers"]]
+    adv = [c for c in fp if _tier(c, d) != "intro" and c not in exclude]
+    intro = [c for c in fp if _tier(c, d) == "intro"]
+    return {"main": adv or intro, "basics": intro if adv else []}
+
+
+def has_more(cid: str) -> bool:
+    """Whether the full explanation of an idea adds anything to its short note (an example and steps)."""
+    return bool(ITEMS["primers"].get(cid, {}).get("example"))
 
 
 def teach_chain(tid: str, pid: str, ukms) -> List[str]:

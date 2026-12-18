@@ -415,7 +415,7 @@
    "answer": "2",
    "paths": {
     "over_derived": {
-     "solution": "Treat f(z)=sum z^k = 1/(1-z) as an analytic function on |z|<1; by analytic continuation and evaluating the residue structure at z=1/2 the series sums to 2.",
+     "solution": "Treat f(z) = sum of z^k as an analytic function on |z| < 1, where it equals 1/(1 - z). Since z = 1/2 lies inside that disc, the series sums to f(1/2) = 1/(1 - 1/2) = 2.",
      "quality": 0.95,
      "footprint": [
       "complex_analysis",
@@ -453,7 +453,14 @@
        }
       ],
       "answer": "B"
-     }
+     },
+     "steps": [
+      "The series is 1 + z + z^2 + ... with z = 1/2.",
+      "For |z| < 1 this endless sum equals 1/(1 - z), because (1 - z)(1 + z + ... + z^n) = 1 - z^(n+1) and z^(n+1) shrinks to 0.",
+      "|1/2| < 1, so the formula may be used here.",
+      "Put z = 1/2 in: 1/(1 - 1/2) = 1/(1/2) = 2.",
+      "Check: the running totals 1, 1.5, 1.75, 1.875, ... get closer to 2."
+     ]
     },
     "elementary": {
      "solution": "Let S = 1 + 1/2 + 1/4 + ... Then S/2 = 1/2 + 1/4 + ..., so S - S/2 = 1, giving S = 2.",
@@ -494,7 +501,14 @@
        }
       ],
       "answer": "B"
-     }
+     },
+     "steps": [
+      "Call the sum S: S = 1 + 1/2 + 1/4 + 1/8 + ...",
+      "Halve every term: S/2 = 1/2 + 1/4 + 1/8 + ...",
+      "S/2 is S without its first term 1, so S - S/2 = 1.",
+      "S - S/2 is S/2, so S/2 = 1 and S = 2.",
+      "Check: the running totals 1, 1.5, 1.75, 1.875, ... get closer to 2."
+     ]
     }
    }
   },
@@ -542,7 +556,13 @@
        }
       ],
       "answer": "C"
-     }
+     },
+     "steps": [
+      "A handshake is a choice of 2 people out of 10; the order does not matter.",
+      "By the binomial theorem, (1 + x)^10 = sum over k of C(10, k) x^k: the coefficient of x^k counts the ways to choose the k brackets (of 10) that give x.",
+      "So the number of handshakes is the coefficient of x^2: C(10, 2).",
+      "C(10, 2) = 10!/(2! x 8!) = (10 x 9)/(2 x 1) = 45."
+     ]
     },
     "elementary": {
      "solution": "Each handshake is a pair of people, so count pairs: C(10,2) = 10x9/2 = 45.",
@@ -583,7 +603,13 @@
        }
       ],
       "answer": "C"
-     }
+     },
+     "steps": [
+      "Each of the 10 people shakes hands with the 9 others: 10 x 9 = 90.",
+      "That counts every handshake twice (A with B, and B with A).",
+      "So the number of handshakes is 90 / 2 = 45.",
+      "Check with 3 people A, B, C: 3 x 2 / 2 = 3 handshakes (AB, AC, BC)."
+     ]
     }
    }
   }
@@ -983,27 +1009,177 @@
   },
   "geometric_series": {
    "text": "A geometric series adds numbers where each term is the previous one multiplied by the same ratio, like 1, 1/2, 1/4, ... When the ratio is between -1 and 1 the terms shrink fast enough that the infinite sum settles on a finite value.",
-   "source": "written for this study"
+   "source": "written for this study",
+   "example": "3 + 3/2 + 3/4 + 3/8 + ...  =  3 / (1 - 1/2)  =  6",
+   "steps": [
+    "first term a = 3; ratio r = 1/2 (each term is the one before times 1/2)",
+    "r is between -1 and 1, so the terms shrink fast enough and the endless sum is a finite number",
+    "sum = a / (1 - r) = 3 / (1/2) = 6",
+    "check: the running totals 3, 4.5, 5.25, 5.625, ... get closer and closer to 6"
+   ],
+   "check": {
+    "question": "What is 1 + 1/5 + 1/25 + 1/125 + ... (forever)?",
+    "options": [
+     {
+      "label": "A",
+      "text": "5/4"
+     },
+     {
+      "label": "B",
+      "text": "5"
+     },
+     {
+      "label": "C",
+      "text": "6/5"
+     }
+    ],
+    "answer": "A"
+   }
   },
   "complex_analysis": {
    "text": "Complex analysis studies functions of complex numbers (numbers like 3 + 4i). A function given by an infinite sum can sometimes be rewritten as a simple formula, and that formula can then be evaluated directly at the point you care about.",
-   "source": "written for this study"
+   "source": "written for this study",
+   "example": "f(z) = 1 + z + z^2 + z^3 + ...  =  1/(1 - z)  when |z| < 1;   f(2/5) = 1/(1 - 2/5) = 5/3",
+   "steps": [
+    "(1 - z)(1 + z + ... + z^n) = 1 - z^(n+1): multiply it out and all the middle terms cancel",
+    "when |z| < 1, z^(n+1) shrinks to 0 as n grows",
+    "so the endless sum 1 + z + z^2 + ... equals 1/(1 - z), but only where |z| < 1",
+    "z = 2/5 is inside that range, so put it into the formula: 1/(3/5) = 5/3"
+   ],
+   "check": {
+    "question": "For which numbers z can you replace 1 + z + z^2 + ... by 1/(1 - z)?",
+    "options": [
+     {
+      "label": "A",
+      "text": "for any z"
+     },
+     {
+      "label": "B",
+      "text": "only when |z| < 1"
+     },
+     {
+      "label": "C",
+      "text": "only when z > 1"
+     }
+    ],
+    "answer": "B"
+   }
   },
   "combinatorics": {
    "text": "Combinatorics is the mathematics of counting arrangements and selections. A key tool is 'n choose k', the number of ways to pick k things out of n when order does not matter, which equals n x (n-1) / 2 for k = 2.",
-   "source": "written for this study"
+   "source": "written for this study",
+   "example": "choose 2 of the 4 people A, B, C, D:  AB, AC, AD, BC, BD, CD  ->  6 ways = 4 x 3 / 2",
+   "steps": [
+    "the first person: 4 choices; the second: 3 choices; so 4 x 3 = 12 picks in order",
+    "every pair was counted twice (A then B, and B then A)",
+    "so there are 12 / 2 = 6 pairs, written C(4, 2)",
+    "in general, choosing 2 of n: C(n, 2) = n x (n - 1) / 2"
+   ],
+   "check": {
+    "question": "In how many ways can you choose 2 of 5 books (the order does not matter)?",
+    "options": [
+     {
+      "label": "A",
+      "text": "10"
+     },
+     {
+      "label": "B",
+      "text": "20"
+     },
+     {
+      "label": "C",
+      "text": "25"
+     }
+    ],
+    "answer": "A"
+   }
   },
   "generating_functions": {
    "text": "A generating function packs a whole sequence of numbers into the coefficients of one polynomial or power series, for example (1 + x)^n. Expanding the expression and reading off a coefficient answers a counting question.",
-   "source": "written for this study"
+   "source": "written for this study",
+   "example": "(1 + x)^3 = (1 + x)(1 + x)(1 + x) = 1 + 3x + 3x^2 + x^3",
+   "steps": [
+    "multiplying out means: from each of the 3 brackets take either 1 or x, and multiply what you took",
+    "you get x^2 when exactly 2 of the 3 brackets give x",
+    "there are 3 ways to choose those 2 brackets, so the coefficient of x^2 is 3 = C(3, 2)",
+    "so reading off a coefficient answers a counting question"
+   ],
+   "check": {
+    "question": "What is the coefficient of x^3 in (1 + x)^5?",
+    "options": [
+     {
+      "label": "A",
+      "text": "5"
+     },
+     {
+      "label": "B",
+      "text": "10"
+     },
+     {
+      "label": "C",
+      "text": "15"
+     }
+    ],
+    "answer": "B"
+   }
   },
   "algebraic_manipulation": {
    "text": "Algebraic manipulation means rewriting an equation step by step, for example subtracting the same expression from both sides, until the unknown stands alone.",
-   "source": "written for this study"
+   "source": "written for this study",
+   "example": "x = 4 + x/2",
+   "steps": [
+    "take x/2 away from both sides: x - x/2 = 4",
+    "x - x/2 is x/2, so x/2 = 4",
+    "multiply both sides by 2: x = 8",
+    "check: 4 + 8/2 = 8, correct"
+   ],
+   "check": {
+    "question": "If S - S/4 = 3, what is S?",
+    "options": [
+     {
+      "label": "A",
+      "text": "4"
+     },
+     {
+      "label": "B",
+      "text": "12"
+     },
+     {
+      "label": "C",
+      "text": "3/4"
+     }
+    ],
+    "answer": "A"
+   }
   },
   "sequences_series": {
    "text": "A sequence is an ordered list of numbers; a series is what you get when you add them up. Many series have a short formula for their sum.",
-   "source": "written for this study"
+   "source": "written for this study",
+   "example": "1 + 2 + 3 + 4 + 5 = 15",
+   "steps": [
+    "a sequence is a list of numbers in order: 1, 2, 3, 4, 5",
+    "a series adds them up; the running totals are 1, 3, 6, 10, 15 (the partial sums)",
+    "the last running total, 15, is the sum",
+    "an endless series has a value only if its running totals settle down to one number"
+   ],
+   "check": {
+    "question": "What are the running totals (partial sums) of 2 + 4 + 6?",
+    "options": [
+     {
+      "label": "A",
+      "text": "2, 6, 12"
+     },
+     {
+      "label": "B",
+      "text": "2, 4, 6"
+     },
+     {
+      "label": "C",
+      "text": "12"
+     }
+    ],
+    "answer": "A"
+   }
   }
  },
  "pairs": [
