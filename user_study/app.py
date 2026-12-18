@@ -477,6 +477,8 @@ elif ss.step == "assist":
                     show_primer(c)
         if chk["kind"] == "question":
             st.markdown(T("quick_check2") + "  \n" + C_question(chk["question"]))
+            if chk.get("code"):
+                st.code(chk["code"], language="python")
             st.markdown("  \n".join(f"**{o['label']}.** {C_question(o['text'])}" for o in chk["options"]))
         else:
             st.markdown(T("quick_check"))

@@ -374,7 +374,7 @@ def make_check(cid: str, pnum: int, d: str = "code", lang: str = "en") -> Dict:
     own = ITEMS["primers"].get(cid, {}).get("check")
     if own:
         return {"concept": cid, "kind": "question", "question": own["question"], "options": own["options"],
-                "correct": own["answer"]}
+                "correct": own["answer"], "code": own.get("code")}
     return _make_check_v1(cid, pnum, d, lang)
 
 

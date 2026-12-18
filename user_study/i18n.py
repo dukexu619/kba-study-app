@@ -449,7 +449,7 @@ QUESTION_ZH = {
  "Recursion is always fast in Python": "在 Python 里递归总是很快",
  "The line `if n <= 2: return n` skips most of the calls": "`if n <= 2: return n` 这一行跳过了大部分调用",
  "After `d = {}` and then `d['a'] = 5`, what is `'a' in d`?": "先执行 `d = {}`，再执行 `d['a'] = 5`，`'a' in d` 的结果是什么？",
- "With `def f(n): return 0 if n == 0 else n + f(n - 1)`, what is f(3)?": "已知 `def f(n): return 0 if n == 0 else n + f(n - 1)`，f(3) 是多少？",
+ "With the function below, what is f(3)?": "根据下面这个函数，f(3) 是多少？",
  "With memoization, how many times is climb(3) actually worked out when you call climb(6)?":
    "用了记忆化之后，调用 climb(6) 时，climb(3) 实际被计算了几次？",
  "Once": "1 次", "Twice": "2 次", "Three times": "3 次",
