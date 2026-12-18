@@ -482,6 +482,59 @@ elif ss.step == "assist":
     else:
         st.markdown(T("task_math", prompt=C_prompt(cur["task"])))
 
+    # --- version 6, KBA teaching on one page: every idea to teach, most basic first, then one quick check on each
+    #     idea the solution itself uses beyond the basics (at most 2); basic ideas are explained, not tested
+    if plan["condition"] == "K" and S.VERSION >= 6 and ss.check_i < len(ss.checks):
+        fp = S.ITEMS["tasks"][cur["task"]]["paths"][ss.shown_path]["footprint"]
+        key = [c for c in ss.checks if c["concept"] in fp and S._tier(c["concept"], cur["domain"]) != "intro"][-2:]
+        n = len(ss.checks)
+        st.markdown(T("before_show") if n == 1 else T("before_show_n", n=n))
+        for i, chk in enumerate(ss.checks, 1):
+            if n > 1:
+                st.caption(T("teach_progress", i=i, n=n))
+            show_primer(chk["concept"])
+        rev = [c for c in dict.fromkeys(x for chk in ss.checks for x in
+               S.review_concepts(chk["concept"], cur["domain"], {c["concept"] for c in ss.checks}))]
+        if rev:
+            with st.expander(T("review_basics")):
+                for c in rev:
+                    show_primer(c)
+        with st.form(f"teach_{ss.task_i}"):
+            picks = []
+            if key:
+                st.markdown(T("quick_check2"))
+            for j, chk in enumerate(key, 1):
+                st.markdown(f"{j}. " + C_question(chk["question"]) if len(key) > 1 else C_question(chk["question"]))
+                if chk.get("code"):
+                    st.code(chk["code"], language="python")
+                st.markdown("  \n".join(f"**{o['label']}.** {C_question(o['text'])}" for o in chk["options"]))
+                picks.append(st.radio(T("your_answer"), [o["label"] for o in chk["options"]], index=None, horizontal=True,
+                                      key=f"chkpick_{ss.task_i}_{j}"))
+            ok = st.form_submit_button(T("submit_answer") if key else T("to_solution"))
+        if ok and any(p is None for p in picks):
+            st.warning(T("pick_abc"))
+        elif ok:
+            fb = []
+            for chk, pick in zip(key, picks):
+                passed = pick == chk["correct"]
+                ss.check_results.append({"concept": chk["concept"], "pick": pick, "correct": chk["correct"], "pass": passed})
+                if passed:
+                    S.write_back(ss.ukm, cur["domain"], chk["concept"])
+                L("check", task=cur["task"], concept=chk["concept"], pick=pick, correct=chk["correct"], passed=passed)
+                fb.append((passed, chk["correct"]))
+            if not key:
+                L("teach_read", task=cur["task"], concepts=[c["concept"] for c in ss.checks])
+            ss.check_feedback = fb
+            ss.check_i = len(ss.checks)
+            rerun_saved()
+        if st.button(T("skip_teach"), key=f"skip_{ss.task_i}"):
+            rest = [c["concept"] for c in ss.checks]
+            ss.cur["skipped"] = rest
+            L("skip_teach", task=cur["task"], concepts=rest, taught_before=0, n_planned=len(ss.checks))
+            ss.check_i = len(ss.checks)
+            rerun_saved()
+        st.stop()
+
     # --- KBA scaffold: teach each concept, then an understanding check, before showing the solution
     if plan["condition"] == "K" and ss.check_i < len(ss.checks):
         chk = ss.checks[ss.check_i]
@@ -536,8 +589,10 @@ elif ss.step == "assist":
         st.stop()
 
     if ss.get("check_feedback"):
-        passed, correct = ss.check_feedback
-        (st.success if passed else st.warning)(T("correct") if passed else T("not_quite", c=correct))
+        fb = ss.check_feedback if isinstance(ss.check_feedback, list) else [ss.check_feedback]
+        for j, (passed, correct) in enumerate(fb, 1):
+            msg = T("correct") if passed else T("not_quite", c=correct)
+            (st.success if passed else st.warning)((f"{j}. " if len(fb) > 1 else "") + msg)
         ss.check_feedback = None
 
     # --- KBA escalate: tell the user which ideas may be new and let them choose the version
