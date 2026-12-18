@@ -639,6 +639,11 @@ def run_tests(code: str, tests: str, timeout: float = 5.0) -> Dict:
     return {"passed": passed, "total": len(lines)}
 
 
+# Version 4 first dropped the nickname (anonymous design); it is back by default so the researcher can keep track of
+# participants. It is still stored apart from the answers (nicknames/P###.txt). Set COLLECT_NICKNAME = "0" in the
+# app's settings or secrets to run without it.
+COLLECT_NICKNAME = str(_setting("COLLECT_NICKNAME") or "1") == "1"
+
 # ------------------------------------------------------------------ personal links (remote mode)
 REMOTE = str(_setting("KBA_REMOTE") or "") == "1" or CLOUD
 

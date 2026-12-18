@@ -2,7 +2,7 @@
 
 Flow: sign-in (or researcher setup) -> consent -> background -> warm-up
 -> 8 tasks (version 4: per assistant, an easy and a hard task in programming and in math) -> re-test -> final questions.
-Version 4: no nickname and no free text (anonymous); the explanations under a solution are folded and opening
+Version 4: no free text; a nickname (stored apart from the answers) unless COLLECT_NICKNAME = 0; the explanations under a solution are folded and opening
 them is logged; KBA's "teach me first" option also works for math.
 Each task: the assistant delivers a solution (condition A or K), the participant rates understanding, then,
 with the assistant's text hidden, answers questions (code, version 2: two "what does it return" questions
@@ -317,7 +317,7 @@ if ss.step == "setup":
     if S.REMOTE:
         # one shared address: participants sign in with a nickname and the access code, and get the next number
         st.title("Welcome / 欢迎")
-        offer = ss.get("resume_offer") if S.VERSION < 4 else None
+        offer = ss.get("resume_offer") if S.COLLECT_NICKNAME else None
         if offer:                                   # same nickname started before: continue or start anew
             ss.lang = offer["lang_now"]
             mins = max(1, int((time.time() - offer["t"]) / 60))
@@ -334,15 +334,24 @@ if ss.step == "setup":
             st.stop()
         with st.form("signin"):
             lang_label = st.radio("Language / 语言", list(i18n.LANGS.values()), horizontal=True)
-            st.caption(i18n.UI["en"]["signin_body"] + "  \n" + i18n.UI["zh"]["signin_body"])
+            if S.COLLECT_NICKNAME:
+                nick_in = st.text_input("Nickname (please do not use your real name) / 昵称（请不要填写真实姓名）",
+                                        value=ss.get("nick_typed", ""))
+                st.caption(i18n.UI["en"]["nickname_help"] + "  \n" + i18n.UI["zh"]["nickname_help"])
+            else:
+                nick_in = None
+                st.caption(i18n.UI["en"]["signin_body"] + "  \n" + i18n.UI["zh"]["signin_body"])
             code = st.text_input("Access code / 访问码", value=ss.get("code_typed", ""))
             ok = st.form_submit_button("Start / 开始")
         if ok or ss.get("force_new"):
             if ok:
                 ss.lang = {v: k for k, v in i18n.LANGS.items()}[lang_label]
                 ss.code_typed = (code or "").strip()
+                ss.nick_typed = (nick_in or "").strip()
             code = ss.get("code_typed", "")
-            nick = None                       # version 4: no nickname (anonymous study)
+            nick = ss.get("nick_typed", "") if S.COLLECT_NICKNAME else None
+            if S.COLLECT_NICKNAME and (not nick or len(nick) > 30):
+                st.error(T("need_nick")); st.stop()
             if code.upper() != S.access_code():
                 st.error(T("bad_code")); st.stop()
             ok_store, msg = S.storage_check()

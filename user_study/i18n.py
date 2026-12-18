@@ -20,8 +20,8 @@ UI = {
   "consent_body": ("In this session (about 45-50 minutes) you will work through eight small tasks (four Python, four math) "
                    "with the help of two different AI assistants. After each task you will answer a few questions "
                    "**without** the assistant. We record your answers, which explanations you open and how long each step "
-                   "takes. The study is anonymous: we do not ask for your name or any other information that identifies you; "
-                   "your answers are linked only to a participant number.\n\n"
+                   "takes. We do not ask for your real name: you choose a nickname, which is stored apart from your answers and only "
+                   "used so the researcher can keep track of who took part; your answers are linked only to a participant number.\n\n"
                    "There are no right or wrong ways to use the assistants. Please do not use any other tools "
                    "(other AI, search engines, a calculator, or running code yourself) during the session."),
   "agree": "I have read the information above and agree to take part. I know I can stop at any time.",
@@ -187,7 +187,7 @@ UI = {
   "consent_title": "与 AI 助手一起完成任务",
   "consent_body": ("在这次测试中（约 45–50 分钟），你将在两个不同 AI 助手的帮助下完成八个小任务（四道 Python 编程题、四道数学题）。"
                    "每个任务之后，你需要在**没有**助手的情况下回答几个问题。我们会记录你的答案、你点开了哪些讲解，以及每一步所用的时间。"
-                   "测试是匿名的：我们不收集你的姓名或其他能识别你的信息，答题数据只和一个参与者编号对应。\n\n"
+                   "我们不收集你的真实姓名：你自己起一个昵称，它和答题数据分开保存，只用于研究者了解谁参加了测试；答题数据只和一个参与者编号对应。\n\n"
                    "使用助手的方式没有对错之分。测试过程中请不要使用其他工具（其他 AI、搜索引擎、计算器，或自己运行代码）。"),
   "agree": "我已阅读以上说明，同意参加。我知道我可以随时退出。",
   "continue": "继续",
