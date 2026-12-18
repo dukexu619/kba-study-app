@@ -521,7 +521,7 @@ elif ss.step == "assist":
     if plan["condition"] == "K" and plan["action"] == "ESCALATE" and "escalate_choice" not in ss.cur:
         names = "、".join(C_concept(c, cur["domain"]) for c in plan["flag"]) if zh() else \
             ", ".join(C_concept(c, cur["domain"]) for c in plan["flag"])
-        if cur["domain"] == "code":              # version 2: the participant can ask to be taught first
+        if cur["domain"] == "code" or S.VERSION >= 6:   # ask to be taught first (math too from version 6: no one-option choice)
             st.warning(T("esc_teach", names=names))
             opts = ["teach", "best", "simple"] if plan["alt_path"] else ["teach", "only"]
         elif plan["alt_path"]:
