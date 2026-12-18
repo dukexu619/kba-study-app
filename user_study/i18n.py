@@ -17,11 +17,10 @@ UI = {
   "start": "Start session",
   "exists": "P{p:03d} already has data. Use a new number (or move the old file).",
   "consent_title": "Working with an AI assistant",
-  "consent_body": ("In this session (about 45-50 minutes) you will work through eight small tasks (four Python, four math) "
+  "consent_body": ("In this session (about 30-40 minutes) you will work through four small tasks (two Python, two math) "
                    "with the help of two different AI assistants. After each task you will answer a few questions "
-                   "**without** the assistant. We record your answers, which explanations you open and how long each step "
-                   "takes. We do not ask for your real name: you choose a nickname, which is stored apart from your answers and only "
-                   "used so the researcher can keep track of who took part; your answers are linked only to a participant number.\n\n"
+                   "**without** the assistant. We record your answers and how long each step takes. We do not ask for "
+                   "your real name; your answers are linked only to a participant number.\n\n"
                    "There are no right or wrong ways to use the assistants. Please do not use any other tools "
                    "(other AI, search engines, a calculator, or running code yourself) during the session."),
   "agree": "I have read the information above and agree to take part. I know I can stop at any time.",
@@ -32,15 +31,12 @@ UI = {
                 "(e.g. what you studied, how long you have used Python, what you use it for).",
   "bg_years": "How long have you been programming in Python?",
   "years": ["I have never programmed", "less than 6 months", "6-12 months", "1-3 years", "more than 3 years"],
-  "bg_math": "What is the highest level of math you have studied?",
-  "math_levels": ["secondary school only", "some university math (e.g. a calculus course)",
-                  "a math-heavy degree (e.g. math, physics, engineering)"],
   "bg_rate": ("**How familiar are you with each of these?**  \n1 = never learned it, 2 = only heard of it, 3 = have seen or tried it, "
               "4 = can use it with a little help, 5 = use it confidently on my own.  \nIf you have never programmed, choose 1 for the Python items."),
   "warm_title": "Warm-up",
   "warm_intro": ("This helps the assistants know where you stand; it is not a test of you. For code, type what it prints; "
                  "for math, type a number (fractions like 3/2 are fine). If you do not know, tick **I don't know** and move on: "
-                 "that is useful information too. Some questions are hard on purpose; it is fine not to know them. "
+                 "that is useful information too. The last math questions are hard on purpose; most people do not know them. "
                  "Please do not use a calculator or run code."),
   "dont_know": "I don't know",
   "warm_code_q": "What does this code print?",
@@ -50,7 +46,7 @@ UI = {
   "assistant": "Assistant {k}",
   "task_code": "**Task:** {prompt}  \nFunction name: `{entry}`",
   "task_math": "**Problem:** {prompt}",
-  "before_show": "From your warm-up answers, the solution relies on an idea that may be new to you, so I explain it first:",
+  "before_show": "Before I show you the solution, here is an idea it relies on:",
   "quick_check": "**Quick check.** The explanation again, with the name of the idea hidden:",
   "quick_check2": "**Quick check** (to see whether the explanation was clear):",
   "example": "Example:",
@@ -77,10 +73,10 @@ UI = {
   "esc_teach": ("The solution uses ideas that may be new to you: **{names}**. I can explain them step by step first, "
                 "starting from the most basic one, or show you a solution right away."),
   "choose_one": "Please choose one option.",
-  "sub_intro": "From your warm-up answers, here is a solution that uses only ideas you already know:",
+  "sub_intro": "Here is a solution that uses only ideas you already know:",
   "sol_intro": "Here is the solution:",
   "expl_head": "**Explanation of the key ideas:**",
-  "sub_note": "A shorter method exists that uses {names}.",
+  "sub_note": "A more advanced method exists that uses {names}. Ask the researcher if you want to see it later.",
   "rate_code": "How well do you understand how this code works? (1 = not at all, 5 = completely)",
   "rate_math": "How well do you understand this solution? (1 = not at all, 5 = completely)",
   "need_rating": "Please choose a rating first.",
@@ -104,12 +100,12 @@ UI = {
   "q_other": "Did you use any other AI tool, a calculator, or run any code during the session? (Your answer does not affect anything.)",
   "no": "No", "yes": "Yes",
   "finish": "Finish",
-  "need_all": "Please answer all questions.",
+  "need_all": "Please answer all questions (the 'Why?' box is optional).",
   "done_title": "Thank you!",
   "done_body": "You are done. Please let the researcher know.",
   "saved_as": "Saved as P{p:03d}.",
   "signin_title": "Welcome",
-  "signin_body": "Please choose your language and type the access code you received, then press Start.",
+  "signin_body": "Please choose your language, type a nickname and the access code you received, then press Start.",
   "nickname": "Nickname (please do not use your real name)",
   "nickname_help": "Only used so the researcher can recognise you afterwards. It is stored separately from your answers.",
   "code": "Access code",
@@ -123,20 +119,21 @@ UI = {
   "need_link": "Please open the personal link you received from the researcher.",
   "remote_note": "Please keep this browser tab open and stay on it until you finish; do not switch to other tabs or programs.",
   "how_title": "How the next part works",
-  "how_body": ("You will now do **8 tasks**: four Python tasks and four math problems. The first four tasks are done with "
-               "**Assistant 1**, the last four with **Assistant 2**. Each assistant gives you one easier and one harder task "
-               "of each kind. The two assistants work differently; that is intended, and there is no right way to use them.\n\n"
+  "how_body": ("You will now do **4 tasks**: two Python tasks and two math problems. The first two tasks are done with "
+               "**Assistant 1**, the last two with **Assistant 2**. The two assistants work differently; that is "
+               "intended, and there is no right way to use them.\n\n"
                "**Each task has two steps.**\n\n"
-               "**Step 1: the assistant helps you.** You see the task and the assistant's solution. Under the solution you "
-               "can open explanations of the ideas it uses: open the ones you need, and skip the ones you do not. Depending "
-               "on the assistant and the task, it may also:\n"
+               "**Step 1: the assistant helps you.** You see the task and what the assistant gives you. Depending on "
+               "the assistant and the task, it may:\n"
+               "- show a solution, with or without an explanation;\n"
                "- first explain an idea and ask you a quick multiple-choice question about it, then show the solution;\n"
                "- show a solution that uses a simpler method;\n"
-               "- tell you that a solution uses ideas that may be new to you, and let you choose what you want.\n\n"
-               "Read the solution carefully, as if you had to use it yourself. Then rate how well you understand it.\n\n"
-               "**Step 2: questions without the assistant.** The assistant's explanations are hidden. You answer one or two "
-               "short questions and one multiple-choice question. For Python tasks you still see the code. No programming "
-               "experience is needed: the assistants will help you."),
+               "- tell you that a solution uses ideas that may be new to you, and let you choose which version you want.\n\n"
+               "Read everything carefully, as if you had to use the solution yourself. Then rate how well you understand it.\n\n"
+               "**Step 2: questions without the assistant.** The assistant's explanations are hidden. You answer a few short "
+               "questions. For Python tasks you still see the code: two questions ask what it returns, and one multiple-choice "
+               "question asks which line to change for a new requirement. No programming experience is needed: the assistants "
+               "will help you."),
   "how_example": "**Example (not part of the study)**",
   "how_ex_task": "Task: return the largest number in a list.",
   "how_ex_q1": "Example question: for largest([3, 9, 2]), how many times is the comparison `x > best` checked? (answer: `2`)",
@@ -145,7 +142,7 @@ UI = {
                   "a fraction like `3/2`. If you do not know, leave it empty."),
   "how_start": "Start the first task",
   "switch_title": "Next: {name}",
-  "switch_body": "The next four tasks are done with **{name}**.",
+  "switch_body": "The next two tasks are done with **{name}**.",
   "review": "Review what {n} did",
   "review_caption": "Open each assistant below if you want to remind yourself what it did.",
   "rv_task": "**{i}. {prompt}**",
@@ -164,16 +161,9 @@ UI = {
   "resume_no": "Start a new session",
   "resumed": "Welcome back: you continue where you stopped.",
   "already_done": "This session is already finished. Thank you!",
+  "old_version": ("This link belongs to an earlier version of the study, which has ended. Please open the study address "
+                  "again and start a new session."),
   "ago_min": "{n} min", "ago_h": "{n} h",
-  "k_allow": "From your warm-up answers, you already know the ideas this solution uses, so here it is directly:",
-  "lib_head": "**Explanations of the ideas used** (open only the ones you need):",
-  "open_expl": "Show explanation: {name}",
-  "hide_expl": "Hide explanation: {name}",
-  "retest_title": "Almost done: a few warm-up questions again",
-  "retest_intro": ("These are like the warm-up questions. Answer on your own; if you do not know, tick **I don't know**. "
-                   "Please do not use a calculator or run code."),
-  "keep_link": ("Your personal link is now in the address bar. If you are interrupted, open the same link again to continue "
-                "where you stopped (you can bookmark it)."),
   "reload_note": "If the page reloads or you lose the connection, open the same address again: you will continue where you stopped.",
  },
  "zh": {
@@ -185,9 +175,9 @@ UI = {
   "start": "开始",
   "exists": "P{p:03d} 已经有数据了。请换一个编号（或先把旧文件移走）。",
   "consent_title": "与 AI 助手一起完成任务",
-  "consent_body": ("在这次测试中（约 45–50 分钟），你将在两个不同 AI 助手的帮助下完成八个小任务（四道 Python 编程题、四道数学题）。"
-                   "每个任务之后，你需要在**没有**助手的情况下回答几个问题。我们会记录你的答案、你点开了哪些讲解，以及每一步所用的时间。"
-                   "我们不收集你的真实姓名：你自己起一个昵称，它和答题数据分开保存，只用于研究者了解谁参加了测试；答题数据只和一个参与者编号对应。\n\n"
+  "consent_body": ("在这次测试中（约 30–40 分钟），你将在两个不同 AI 助手的帮助下完成四个小任务（两道 Python 编程题、两道数学题）。"
+                   "每个任务之后，你需要在**没有**助手的情况下回答几个问题。我们会记录你的答案和每一步所用的时间。"
+                   "我们不收集你的真实姓名，答题数据只和一个参与者编号对应。\n\n"
                    "使用助手的方式没有对错之分。测试过程中请不要使用其他工具（其他 AI、搜索引擎、计算器，或自己运行代码）。"),
   "agree": "我已阅读以上说明，同意参加。我知道我可以随时退出。",
   "continue": "继续",
@@ -196,13 +186,11 @@ UI = {
   "bg_profile": "请用一两句话介绍你的编程和数学背景（例如学的什么专业、用 Python 多久了、用它做什么）。",
   "bg_years": "你用 Python 编程多久了？",
   "years": ["从没编过程", "不到 6 个月", "6–12 个月", "1–3 年", "3 年以上"],
-  "bg_math": "你学过的数学最高到什么程度？",
-  "math_levels": ["只学过中学数学", "学过一些大学数学（例如一门微积分课）", "数学较多的专业（例如数学、物理、工程）"],
   "bg_rate": ("**你对下面这些内容熟悉吗？**  \n1 = 没学过，2 = 只听说过，3 = 见过或试过，4 = 有人提示就会用，5 = 能独立熟练使用。  \n"
               "如果你从没编过程，Python 相关的几项请选 1。"),
   "warm_title": "热身",
   "warm_intro": ("这部分是为了让助手了解你的基础，不是考试。代码题写出它会打印什么；数学题写一个数（可以写分数，例如 3/2）。"
-                 "不会的题勾选 **我不会** 就行，这同样是有用的信息。有几道题故意出得比较难，不会是正常的。"
+                 "不会的题勾选 **我不会** 就行，这同样是有用的信息。最后几道数学题故意出得很难，大多数人都不会。"
                  "请不要用计算器，也不要运行代码。"),
   "dont_know": "我不会",
   "warm_code_q": "这段代码会打印什么？",
@@ -212,7 +200,7 @@ UI = {
   "assistant": "助手 {k}",
   "task_code": "**任务：** {prompt}  \n函数名：`{entry}`",
   "task_math": "**题目：** {prompt}",
-  "before_show": "根据你的热身答题，这个解答用到的一个思路你可能还不熟悉，所以先讲一下：",
+  "before_show": "在给出解答之前，先介绍它用到的一个思路：",
   "quick_check": "**小测验。** 再看一遍这段讲解，但把这个思路的名字隐藏了：",
   "quick_check2": "**小测验**（看看讲解是否讲清楚了）：",
   "example": "例子：",
@@ -236,10 +224,10 @@ UI = {
   "opt_teach": "先给我讲需要的基础知识，再给我看解法",
   "esc_teach": "这个解法用到了你可能不熟悉的内容：**{names}**。我可以先从最基础的开始一步步讲给你听，也可以直接给你看解法。",
   "choose_one": "请选择一项。",
-  "sub_intro": "根据你的热身答题，下面这个解法只用到你已经会的内容：",
+  "sub_intro": "下面这个解法只用到你已经会的内容：",
   "sol_intro": "解答如下：",
   "expl_head": "**关键概念讲解：**",
-  "sub_note": "还有一种更短的方法，用到了 {names}。",
+  "sub_note": "还有一种更高级的方法，用到了 {names}。如果之后想看，可以问研究者。",
   "rate_code": "你在多大程度上看懂了这段代码是怎么工作的？（1 = 完全没看懂，5 = 完全看懂）",
   "rate_math": "你在多大程度上看懂了这个解答？（1 = 完全没看懂，5 = 完全看懂）",
   "need_rating": "请先选择一个分数。",
@@ -263,12 +251,12 @@ UI = {
   "q_other": "测试过程中，你是否用过其他 AI 工具、计算器，或自己运行过代码？（如实回答不会有任何影响。）",
   "no": "没有", "yes": "有",
   "finish": "完成",
-  "need_all": "请回答所有问题。",
+  "need_all": "请回答所有问题（\"为什么\"一栏可以不填）。",
   "done_title": "谢谢！",
   "done_body": "你已完成全部内容，请告诉研究者。",
   "saved_as": "已保存为 P{p:03d}。",
   "signin_title": "欢迎",
-  "signin_body": "请选择语言，填写研究者给你的访问码，然后点\"开始\"。",
+  "signin_body": "请选择语言，填写一个昵称和研究者给你的访问码，然后点\"开始\"。",
   "nickname": "昵称（请不要填写真实姓名）",
   "nickname_help": "只用于研究者事后认出你，和你的答题数据分开保存。",
   "code": "访问码",
@@ -282,17 +270,17 @@ UI = {
   "need_link": "请打开研究者发给你的专属链接。",
   "remote_note": "请在完成之前一直停留在这个浏览器页面上，不要切换到其他标签页或程序。",
   "how_title": "接下来怎么做",
-  "how_body": ("接下来你要完成 **8 个任务**：四道 Python 编程题和四道数学题。前四道题由**助手 1** 协助，后四道由**助手 2** 协助。"
-               "每个助手在每类题里各给你一道较简单的题和一道较难的题。两个助手的工作方式不一样，这是有意设计的，使用它们的方式也没有对错之分。\n\n"
+  "how_body": ("接下来你要完成 **4 个任务**：两道 Python 编程题和两道数学题。前两道题由**助手 1** 协助，后两道由**助手 2** 协助。"
+               "两个助手的工作方式不一样，这是有意设计的，使用它们的方式也没有对错之分。\n\n"
                "**每道题分两步。**\n\n"
-               "**第一步：助手帮你。** 你会看到题目和助手给出的解答。解答下面可以点开它用到的概念讲解：需要哪个就点开哪个，不需要可以不点。"
-               "根据助手和题目的不同，助手还可能会：\n"
+               "**第一步：助手帮你。** 你会看到题目和助手给你的内容。根据助手和题目的不同，助手可能会：\n"
+               "- 直接给出解答，可能附带讲解，也可能不附；\n"
                "- 先讲解一个思路，并问你一道关于它的选择题，然后再给出解答；\n"
                "- 给出一个用更简单方法的解答；\n"
-               "- 告诉你解答里有你可能不熟悉的内容，让你自己选择。\n\n"
-               "请认真阅读解答，就当你之后要自己用它一样。然后给自己的理解程度打分。\n\n"
-               "**第二步：不借助助手答题。** 助手的讲解会被隐藏。你要回答一两道小题和一道选择题。编程题仍然能看到代码。"
-               "不需要编程经验，助手会帮你。"),
+               "- 告诉你解答里有你可能不熟悉的内容，让你自己选择要哪个版本。\n\n"
+               "请认真阅读，就当你之后要自己用这个解答一样。然后给自己的理解程度打分。\n\n"
+               "**第二步：不借助助手答题。** 助手的讲解会被隐藏。你要回答几个小问题。编程题仍然能看到代码："
+               "两道题问代码返回什么，一道选择题问按新要求应该改哪一行。不需要编程经验，助手会帮你。"),
   "how_example": "**示例（不计入测试）**",
   "how_ex_task": "任务：返回列表中最大的数。",
   "how_ex_q1": "示例问题：对于 largest([3, 9, 2])，比较 `x > best` 一共执行了几次？（答案：`2`）",
@@ -301,7 +289,7 @@ UI = {
                   "分数，例如 `3/2`。不会就留空。"),
   "how_start": "开始第一题",
   "switch_title": "接下来：{name}",
-  "switch_body": "接下来四道题由 **{name}** 协助。",
+  "switch_body": "接下来两道题由 **{name}** 协助。",
   "review": "回顾{n} 做了什么",
   "review_caption": "如果想回忆每个助手做了什么，可以点开下面的内容。",
   "rv_task": "**{i}. {prompt}**",
@@ -319,14 +307,8 @@ UI = {
   "resume_no": "重新开始",
   "resumed": "欢迎回来：你将接着上次停下的地方继续。",
   "already_done": "这次测试已经完成了，谢谢！",
+  "old_version": "这个链接属于已经结束的旧版本测试。请重新打开测试网址，开始一次新的测试。",
   "ago_min": "{n} 分钟", "ago_h": "{n} 小时",
-  "k_allow": "根据你的热身答题，这个解答用到的内容你都已经会了，所以直接给出：",
-  "lib_head": "**用到的概念讲解**（需要哪个就点开哪个）：",
-  "open_expl": "展开讲解：{name}",
-  "hide_expl": "收起讲解：{name}",
-  "retest_title": "快结束了：再做几道热身题",
-  "retest_intro": "这些题和热身题类似。请自己作答；不会就勾选 **我不会**。请不要用计算器，也不要运行代码。",
-  "keep_link": "地址栏里现在是你的专属链接。如果中途被打断，重新打开这个链接就能接着上次的进度继续（可以把它加入书签）。",
   "reload_note": "如果页面刷新或断线，重新打开同一个网址即可，会接着上次的进度继续。",
  },
 }
@@ -340,10 +322,6 @@ SELF_RATED_ZH = {
  "math_counting": "计数与组合（\"n 选 k\"）",
  "math_series": "数列求和（等差、等比级数）",
  "math_advanced": "高等数学（复数 / 复分析、生成函数、微积分）",
- "dict_set": "Python 字典和集合（dict、set）",
- "math_algebra": "中学代数（解方程、改写式子，例如配方）",
- "math_calculus": "导数与微积分",
- "math_more": "微积分之外的大学数学（线性代数、实分析或复分析、生成函数）",
 }
 
 CONCEPT_ZH = {
@@ -452,12 +430,18 @@ MODIFY_ZH = {
 SOLUTION_ZH = {
  ("M3_geom", "over_derived"): "把 f(z) = Σ z^k = 1/(1−z) 看作 |z| < 1 上的解析函数；通过解析延拓，并在 z = 1/2 处考察留数结构，可得这个级数的和为 2。",
  ("M3_geom", "elementary"): "设 S = 1 + 1/2 + 1/4 + …，则 S/2 = 1/2 + 1/4 + …，所以 S − S/2 = 1，得到 S = 2。",
- ("M5_handshakes", "over_derived"): "握手次数等于完全图 K_10 的边数，可以用团多项式中 x^2 系数的方法来求；计算两两配对的生成函数，得到 45。",
+ ("M5_handshakes", "over_derived"): "每次握手就是从 10 个人里选 2 个人，所以答案是组合数 C(10, 2)。由二项式定理，它是 (1 + x)^10 = Σ C(10, k) x^k 展开后 x² 的系数：10 个因子 (1 + x) 各取 1 或 x，取到 x² 的方式就是从 10 个因子里选 2 个。所以 C(10, 2) = 10!/(2! × 8!) = 45。",
  ("M5_handshakes", "elementary"): "每次握手就是一对人，所以只要数有多少对：C(10,2) = 10 × 9 / 2 = 45。",
 }
 
 # questions: keyed by the English text in study_items.json
 QUESTION_ZH = {
+ "Each of 4 people sends a card to every other person. How many cards are sent?": "4 个人，每个人给其他每个人各寄一张卡片。一共寄出多少张卡片？",
+ "What is 1 + 1/4 + 1/16 + 1/64 + ... (forever)?": "1 + 1/4 + 1/16 + 1/64 + …（一直加下去）等于多少？",
+ "For |z| < 1 the power series 1 + z + z^2 + z^3 + ... equals the function 1/(1 - z). What is its value at z = 2/3?":
+  "当 |z| < 1 时，幂级数 1 + z + z² + z³ + … 等于函数 1/(1 − z)。它在 z = 2/3 处的值是多少？",
+ "With the memo version of square above, you call square(4) three times. How many times is n * n actually worked out?":
+  "用上面带 memo 的 square，连续调用 square(4) 三次。n * n 实际被计算了几次？",
  # version 3: harder task for experienced programmers
  "What does climb(5) return?": "climb(5) 返回什么？",
  "For climb(4): what are a and b right after the loop has run twice? (type them like `2 3`)":

@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 6,
  "warmup": [
   {
    "id": "W00",
@@ -46,7 +46,7 @@
    "domain": "code",
    "concept": "recursion",
    "code": "def f(n):\n    if n == 0:\n        return 1\n    return n * f(n - 1)\nprint(f(4))",
-   "tier": "dp",
+   "expert": true,
    "question": "What does this code print?",
    "answer": "24"
   },
@@ -55,251 +55,79 @@
    "domain": "code",
    "concept": "dp",
    "code": "d = [0, 1]\nfor i in range(2, 6):\n    d.append(d[i - 1] + 2 * d[i - 2])\nprint(d[5])",
-   "tier": "dp",
+   "expert": true,
    "question": "What does this code print?",
    "answer": "11"
   },
   {
-   "id": "W15",
+   "id": "W18",
    "domain": "code",
    "concept": "dict",
    "code": "d = {'a': 1}\nd['b'] = 2\nprint(len(d))",
-   "tier": "novice",
+   "expert": true,
    "question": "What does this code print?",
    "answer": "2"
   },
   {
-   "id": "W16",
-   "domain": "code",
-   "concept": "hashing",
-   "code": "s = {3, 5, 3}\nprint(len(s))",
-   "tier": "novice",
-   "question": "What does this code print?",
-   "answer": "2"
-  },
-  {
-   "id": "W17",
-   "domain": "code",
-   "concept": "nested_loops",
-   "code": "n = 0\nfor i in range(2):\n    for j in range(3):\n        n = n + 1\nprint(n)",
-   "tier": null,
-   "question": "What does this code print?",
-   "answer": "6"
-  },
-  {
-   "id": "W20",
+   "id": "W05",
    "domain": "math",
    "concept": "math_basics",
    "code": null,
    "question": "If 2x + 3 = 11, what is x?",
-   "question_zh": "若 2x + 3 = 11，x 是多少？",
    "answer": "4"
   },
   {
-   "id": "W21",
+   "id": "W06",
    "domain": "math",
    "concept": "algebraic_manipulation",
    "code": null,
    "question": "A number S satisfies S = 2 + S/3. What is S?",
-   "question_zh": "数 S 满足 S = 2 + S/3。S 是多少？",
    "answer": "3"
   },
   {
-   "id": "W22",
+   "id": "W15",
    "domain": "math",
    "concept": "counting",
    "code": null,
-   "question": "A menu has 3 starters and 4 main dishes. How many different meals of one starter and one main dish are there?",
-   "question_zh": "菜单上有 3 道前菜和 4 道主菜。一道前菜配一道主菜，一共有多少种不同的搭配？",
+   "question": "Each of 4 people sends a card to every other person. How many cards are sent?",
    "answer": "12"
   },
   {
-   "id": "W23",
+   "id": "W08",
    "domain": "math",
    "concept": "combinatorics",
    "code": null,
-   "question": "In how many ways can you choose 2 people out of 7 (order does not matter)?",
-   "question_zh": "从 7 个人中选 2 个人（不计顺序），有多少种选法？",
-   "answer": "21"
+   "question": "In how many ways can you choose 2 people out of 6 (order does not matter)?",
+   "answer": "15"
   },
   {
-   "id": "W24",
-   "domain": "math",
-   "concept": "sequences_series",
-   "code": null,
-   "question": "What is 2 + 4 + 6 + ... + 20?",
-   "question_zh": "2 + 4 + 6 + … + 20 等于多少？",
-   "answer": "110"
-  },
-  {
-   "id": "W25",
+   "id": "W16",
    "domain": "math",
    "concept": "geometric_series",
    "code": null,
-   "question": "What is 1 + 1/2 + 1/4 + 1/8 + ... (forever)?",
-   "question_zh": "1 + 1/2 + 1/4 + 1/8 + …（一直加下去）等于多少？",
-   "answer": "2"
+   "question": "What is 1 + 1/4 + 1/16 + 1/64 + ... (forever)?",
+   "answer": "4/3"
   },
   {
-   "id": "W26",
+   "id": "W17",
    "domain": "math",
-   "concept": "calculus_integration",
+   "concept": "complex_analysis",
    "code": null,
-   "question": "What is the slope (derivative) of y = x^2 at x = 3?",
-   "question_zh": "y = x² 在 x = 3 处的斜率（导数）是多少？",
+   "question": "For |z| < 1 the power series 1 + z + z^2 + z^3 + ... equals the function 1/(1 - z). What is its value at z = 2/3?",
+   "answer": "3"
+  },
+  {
+   "id": "W12",
+   "domain": "math",
+   "concept": "generating_functions",
+   "code": null,
+   "question": "What is the coefficient of x^2 when (1 + x)^4 is expanded?",
    "answer": "6"
-  }
- ],
- "retest": [
-  {
-   "id": "R00",
-   "domain": "code",
-   "concept": "variables",
-   "code": "a = 4\na = a * 2\nprint(a)",
-   "question": "What does this code print?",
-   "answer": "8"
-  },
-  {
-   "id": "R01",
-   "domain": "code",
-   "concept": "conditionals",
-   "code": "t = 12\nif t >= 10:\n    print('big')\nelse:\n    print('small')",
-   "question": "What does this code print?",
-   "answer": "big"
-  },
-  {
-   "id": "R02",
-   "domain": "code",
-   "concept": "iteration",
-   "code": "n = 0\nfor x in [1, 2, 3, 4]:\n    n = n + x\nprint(n)",
-   "question": "What does this code print?",
-   "answer": "10"
-  },
-  {
-   "id": "R03",
-   "domain": "code",
-   "concept": "list_basics",
-   "code": "a = [7, 8, 9]\nprint(a[2])",
-   "question": "What does this code print?",
-   "answer": "9"
-  },
-  {
-   "id": "R04",
-   "domain": "code",
-   "concept": "comprehension",
-   "code": "print([x + 1 for x in [1, 2, 3] if x > 1])",
-   "question": "What does this code print?",
-   "answer": "[3, 4]"
-  },
-  {
-   "id": "R05",
-   "domain": "code",
-   "concept": "dict",
-   "code": "d = {}\nd['x'] = 3\nd['x'] = d['x'] + 1\nprint(d['x'])",
-   "question": "What does this code print?",
-   "answer": "4"
-  },
-  {
-   "id": "R06",
-   "domain": "code",
-   "concept": "hashing",
-   "code": "s = set()\nfor x in [2, 2, 5]:\n    s.add(x)\nprint(len(s))",
-   "question": "What does this code print?",
-   "answer": "2"
-  },
-  {
-   "id": "R07",
-   "domain": "code",
-   "concept": "nested_loops",
-   "code": "n = 0\nfor i in range(3):\n    for j in range(i + 1, 3):\n        n = n + 1\nprint(n)",
-   "question": "What does this code print?",
-   "answer": "3"
-  },
-  {
-   "id": "R08",
-   "domain": "code",
-   "concept": "recursion",
-   "code": "def g(n):\n    if n == 1:\n        return 1\n    return 2 * g(n - 1)\nprint(g(4))",
-   "question": "What does this code print?",
-   "answer": "8"
-  },
-  {
-   "id": "R09",
-   "domain": "code",
-   "concept": "dp",
-   "code": "d = [1, 1]\nfor i in range(2, 5):\n    d.append(d[i - 1] + d[i - 2])\nprint(d[4])",
-   "question": "What does this code print?",
-   "answer": "5"
-  },
-  {
-   "id": "R20",
-   "domain": "math",
-   "concept": "math_basics",
-   "code": null,
-   "question": "If 4x + 1 = 13, what is x?",
-   "question_zh": "若 4x + 1 = 13，x 是多少？",
-   "answer": "3"
-  },
-  {
-   "id": "R21",
-   "domain": "math",
-   "concept": "algebraic_manipulation",
-   "code": null,
-   "question": "A number S satisfies S = 1 + S/2. What is S?",
-   "question_zh": "数 S 满足 S = 1 + S/2。S 是多少？",
-   "answer": "2"
-  },
-  {
-   "id": "R22",
-   "domain": "math",
-   "concept": "counting",
-   "code": null,
-   "question": "You have 2 shirts and 5 pairs of trousers. How many different outfits of one shirt and one pair of trousers are there?",
-   "question_zh": "你有 2 件衬衫和 5 条裤子。一件衬衫配一条裤子，一共有多少种不同的穿法？",
-   "answer": "10"
-  },
-  {
-   "id": "R23",
-   "domain": "math",
-   "concept": "combinatorics",
-   "code": null,
-   "question": "In how many ways can you choose 2 people out of 9 (order does not matter)?",
-   "question_zh": "从 9 个人中选 2 个人（不计顺序），有多少种选法？",
-   "answer": "36"
-  },
-  {
-   "id": "R24",
-   "domain": "math",
-   "concept": "sequences_series",
-   "code": null,
-   "question": "What is 1 + 3 + 5 + ... + 19?",
-   "question_zh": "1 + 3 + 5 + … + 19 等于多少？",
-   "answer": "100"
-  },
-  {
-   "id": "R25",
-   "domain": "math",
-   "concept": "geometric_series",
-   "code": null,
-   "question": "What is 2 + 1 + 1/2 + 1/4 + ... (forever)?",
-   "question_zh": "2 + 1 + 1/2 + 1/4 + …（一直加下去）等于多少？",
-   "answer": "4"
-  },
-  {
-   "id": "R26",
-   "domain": "math",
-   "concept": "calculus_integration",
-   "code": null,
-   "question": "What is the slope (derivative) of y = x^2 at x = 5?",
-   "question_zh": "y = x² 在 x = 5 处的斜率（导数）是多少？",
-   "answer": "10"
   }
  ],
  "tasks": {
   "N1_count_pass": {
    "domain": "code",
-   "difficulty": "easy",
-   "tier": null,
    "prompt": "Count how many scores in the list `scores` are 60 or higher (a pass).",
    "entry": "count_pass",
    "paths": {
@@ -393,13 +221,10 @@
    },
    "ownership": [
     "maintain_code"
-   ],
-   "n_show": 1
+   ]
   },
   "N2_cheap_prices": {
    "domain": "code",
-   "difficulty": "easy",
-   "tier": null,
    "prompt": "Return a new list with only the prices in `prices` that are below 100.",
    "entry": "cheap",
    "paths": {
@@ -493,13 +318,10 @@
    },
    "ownership": [
     "maintain_code"
-   ],
-   "n_show": 1
+   ]
   },
   "H1_climb": {
    "domain": "code",
-   "difficulty": "hard",
-   "tier": "dp",
    "prompt": "Return the number of different ways to climb a staircase of `n` steps (n >= 1) if you take 1 or 2 steps at a time.",
    "entry": "climb",
    "paths": {
@@ -545,729 +367,237 @@
       ],
       "answer": "C"
      }
-    }
-   },
-   "ownership": [
-    "maintain_code"
-   ],
-   "n_show": null
-  },
-  "H2_grid": {
-   "domain": "code",
-   "difficulty": "hard",
-   "tier": "dp",
-   "prompt": "Return the number of paths from the top-left to the bottom-right corner of a grid with `m` rows and `n` columns, if you may only move one cell right or one cell down at a time.",
-   "entry": "grid_paths",
-   "paths": {
-    "dp": {
-     "solution": "def grid_paths(m, n):\n    # dp[i][j] = number of ways to reach row i, column j\n    dp = [[1] * n for _ in range(m)]   # first row and first column: only 1 way\n    for i in range(1, m):\n        for j in range(1, n):\n            # the last move came from above or from the left\n            dp[i][j] = dp[i - 1][j] + dp[i][j - 1]\n    return dp[m - 1][n - 1]\n",
-     "solution_zh": "def grid_paths(m, n):\n    # dp[i][j] = 走到第 i 行、第 j 列的路线数\n    dp = [[1] * n for _ in range(m)]   # 第一行和第一列：都只有 1 种走法\n    for i in range(1, m):\n        for j in range(1, n):\n            # 最后一步要么从上面来，要么从左边来\n            dp[i][j] = dp[i - 1][j] + dp[i][j - 1]\n    return dp[m - 1][n - 1]\n",
-     "quality": 0.95,
+    },
+    "rec": {
+     "solution": "def climb(n, memo=None):\n    if memo is None:\n        memo = {}               # answers found so far\n    if n <= 2:\n        return n                # 1 way for 1 step, 2 ways for 2 steps\n    if n not in memo:           # not computed yet?\n        memo[n] = climb(n - 1, memo) + climb(n - 2, memo)\n    return memo[n]              # reuse the stored answer\n",
+     "solution_zh": "def climb(n, memo=None):\n    if memo is None:\n        memo = {}               # 已经算出的答案\n    if n <= 2:\n        return n                # 1 级有 1 种走法，2 级有 2 种\n    if n not in memo:           # 还没算过？\n        memo[n] = climb(n - 1, memo) + climb(n - 2, memo)\n    return memo[n]              # 直接用存下的答案\n",
+     "quality": 0.65,
      "footprint": [
-      "list_basics",
-      "nested_loops",
-      "comprehension",
-      "dynamic_programming"
-     ],
-     "desc": "dynamic programming table",
-     "questions": [
-      {
-       "question": "What does grid_paths(3, 3) return?",
-       "answer": "6",
-       "question_zh": "grid_paths(3, 3) 返回什么？"
-      },
-      {
-       "question": "For grid_paths(3, 4): what is dp[1] (the second row) at the end? (type the numbers, like `1 2 3`)",
-       "answer": "1 2 3 4",
-       "question_zh": "对 grid_paths(3, 4)：最后 dp[1]（第二行）是什么？（把数字依次写出来，例如 `1 2 3`）"
-      }
-     ],
-     "mc": {
-      "question": "Why is dp[i][j] = dp[i - 1][j] + dp[i][j - 1]?",
-      "options": [
-       {
-        "label": "A",
-        "text": "Every path into a cell arrives either from the cell above or from the cell to the left",
-        "text_zh": "走进一个格子的路线，最后一步要么从上面那格来，要么从左边那格来"
-       },
-       {
-        "label": "B",
-        "text": "Each path is counted twice, so the result is halved later",
-        "text_zh": "每条路线被数了两次，之后再除以 2"
-       },
-       {
-        "label": "C",
-        "text": "Because the grid is square",
-        "text_zh": "因为方格是正方形"
-       },
-       {
-        "label": "D",
-        "text": "Because you may also move diagonally",
-        "text_zh": "因为也可以斜着走"
-       }
-      ],
-      "answer": "A",
-      "question_zh": "为什么 dp[i][j] = dp[i - 1][j] + dp[i][j - 1]？"
-     }
-    }
-   },
-   "ownership": [
-    "maintain_code"
-   ],
-   "n_show": null,
-   "prompt_zh": "一个 `m` 行 `n` 列的方格，从左上角走到右下角，每次只能向右或向下走一格。返回一共有多少条不同的路线。"
-  },
-  "H3_word_count": {
-   "domain": "code",
-   "difficulty": "hard",
-   "tier": "novice",
-   "prompt": "Return the word that appears most often in the list `words`. If several words appear equally often, return the one that appears first.",
-   "entry": "most_common",
-   "paths": {
-    "counter": {
-     "solution": "from collections import Counter\n\ndef most_common(words):\n    # Counter counts how often each word appears, e.g. {'a': 2, 'b': 1}\n    # most_common(1) gives the top (word, count) pair; [0][0] takes the word\n    return Counter(words).most_common(1)[0][0]\n",
-     "solution_zh": "from collections import Counter\n\ndef most_common(words):\n    # Counter 数出每个词出现几次，例如 {'a': 2, 'b': 1}\n    # most_common(1) 给出出现最多的 (词, 次数)；[0][0] 取出其中的词\n    return Counter(words).most_common(1)[0][0]\n",
-     "quality": 0.95,
-     "footprint": [
-      "list_basics",
+      "conditionals",
       "dict",
-      "hashing"
+      "recursion",
+      "memoization"
      ],
-     "desc": "collections.Counter",
+     "desc": "recursion with a memo dictionary",
      "questions": [
       {
-       "question": "What does most_common(['b', 'a', 'b', 'c']) return?",
-       "answer": "b",
-       "question_zh": "most_common(['b', 'a', 'b', 'c']) 返回什么？"
+       "question": "What does climb(5) return?",
+       "answer": "8"
       },
       {
-       "question": "What is Counter(['x', 'y', 'x', 'x'])['x']?",
-       "answer": "3",
-       "question_zh": "Counter(['x', 'y', 'x', 'x'])['x'] 是多少？"
+       "question": "After calling climb(5) with an empty memo, which values of n are stored in memo?",
+       "answer": "[3, 4, 5]"
       }
      ],
      "mc": {
-      "question": "What does most_common(['a', 'b', 'b', 'a']) return?",
+      "question": "Why does this version stay fast for n = 30, unlike plain recursion?",
       "options": [
        {
         "label": "A",
-        "text": "An error, because there is a tie",
-        "text_zh": "报错，因为出现次数相同"
+        "text": "It is not fast: it tries every possible path"
        },
        {
         "label": "B",
-        "text": "['a', 'b']: both are returned",
-        "text_zh": "['a', 'b']：两个都返回"
+        "text": "The line `if n <= 2: return n` skips most of the calls"
        },
        {
         "label": "C",
-        "text": "'b': both appear twice and 'b' comes last",
-        "text_zh": "'b'：两个词都出现两次，'b' 后出现"
+        "text": "memo stores each answer, so each n is computed only once"
        },
        {
         "label": "D",
-        "text": "'a': both appear twice and 'a' comes first",
-        "text_zh": "'a'：两个词都出现两次，'a' 先出现"
+        "text": "Recursion is always fast in Python"
        }
       ],
-      "answer": "D",
-      "question_zh": "most_common(['a', 'b', 'b', 'a']) 返回什么？"
-     }
-    },
-    "count_loop": {
-     "solution": "def most_common(words):\n    best = words[0]                  # the most common word found so far\n    for w in words:                  # look at each word in turn\n        # words.count(w) = how many times w appears in the list\n        if words.count(w) > words.count(best):\n            best = w                 # w appears more often: it is the new best\n    return best\n",
-     "solution_zh": "def most_common(words):\n    best = words[0]                  # 目前找到的出现最多的词\n    for w in words:                  # 依次看每个词\n        # words.count(w) = w 在列表里出现的次数\n        if words.count(w) > words.count(best):\n            best = w                 # w 出现得更多：换成它\n    return best\n",
-     "quality": 0.85,
-     "footprint": [
-      "variables",
-      "list_basics",
-      "iteration",
-      "conditionals"
-     ],
-     "desc": "loop with list.count (slower for long lists)",
-     "questions": [
-      {
-       "question": "What does most_common(['b', 'a', 'b', 'c']) return?",
-       "answer": "b",
-       "question_zh": "most_common(['b', 'a', 'b', 'c']) 返回什么？"
-      },
-      {
-       "question": "What is ['x', 'y', 'x', 'x'].count('x')?",
-       "answer": "3",
-       "question_zh": "['x', 'y', 'x', 'x'].count('x') 是多少？"
-      }
-     ],
-     "mc": {
-      "question": "What does most_common(['a', 'b', 'b', 'a']) return?",
-      "options": [
-       {
-        "label": "A",
-        "text": "An error, because there is a tie",
-        "text_zh": "报错，因为出现次数相同"
-       },
-       {
-        "label": "B",
-        "text": "'a': both appear twice and 'a' comes first",
-        "text_zh": "'a'：两个词都出现两次，'a' 先出现"
-       },
-       {
-        "label": "C",
-        "text": "'b': both appear twice and 'b' comes last",
-        "text_zh": "'b'：两个词都出现两次，'b' 后出现"
-       },
-       {
-        "label": "D",
-        "text": "['a', 'b']: both are returned",
-        "text_zh": "['a', 'b']：两个都返回"
-       }
-      ],
-      "answer": "B",
-      "question_zh": "most_common(['a', 'b', 'b', 'a']) 返回什么？"
+      "answer": "C"
      }
     }
    },
    "ownership": [
     "maintain_code"
-   ],
-   "n_show": null,
-   "prompt_zh": "返回列表 `words` 中出现次数最多的那个词。如果有几个词出现次数一样多，返回最先出现的那个。"
+   ]
   },
-  "H4_pair_sum": {
-   "domain": "code",
-   "difficulty": "hard",
-   "tier": "novice",
-   "prompt": "Return True if two different numbers in the list `nums` add up to `target`, otherwise False.",
-   "entry": "has_pair",
+  "M3_geom": {
+   "domain": "math",
+   "prompt": "Sum the infinite series 1 + 1/2 + 1/4 + 1/8 + ...",
+   "answer": "2",
    "paths": {
-    "set": {
-     "solution": "def has_pair(nums, target):\n    seen = set()                  # numbers looked at so far\n    for x in nums:\n        if target - x in seen:    # does an earlier number complete the pair?\n            return True\n        seen.add(x)\n    return False\n",
-     "solution_zh": "def has_pair(nums, target):\n    seen = set()                  # 已经看过的数\n    for x in nums:\n        if target - x in seen:    # 前面有没有一个数能和 x 凑成 target？\n            return True\n        seen.add(x)\n    return False\n",
+    "over_derived": {
+     "solution": "Treat f(z)=sum z^k = 1/(1-z) as an analytic function on |z|<1; by analytic continuation and evaluating the residue structure at z=1/2 the series sums to 2.",
      "quality": 0.95,
      "footprint": [
-      "variables",
-      "iteration",
-      "conditionals",
-      "hashing"
+      "complex_analysis",
+      "geometric_series"
      ],
-     "desc": "one pass with a set",
+     "desc": "complex analysis / analytic continuation",
      "questions": [
       {
-       "question": "What does has_pair([3, 8, 5], 13) return?",
-       "answer": "True",
-       "question_zh": "has_pair([3, 8, 5], 13) 返回什么？"
+       "question": "Using the same idea, what is 1 + 1/3 + 1/9 + 1/27 + ... (forever)?",
+       "answer": "3/2"
       },
       {
-       "question": "For has_pair([4, 1, 6], 7): which numbers are in seen when it returns True? (type them from small to large, like `1 2`)",
-       "answer": "1 4",
-       "question_zh": "对 has_pair([4, 1, 6], 7)：返回 True 的那一刻，seen 里有哪些数？（从小到大写，例如 `1 2`）"
+       "question": "What is 1 - 1/2 + 1/4 - 1/8 + ... (forever)?",
+       "answer": "2/3"
       }
      ],
      "mc": {
-      "question": "Why is it enough to check `target - x in seen`?",
+      "question": "Which of these sums, continued forever, adds up to a finite number?",
       "options": [
        {
         "label": "A",
-        "text": "It checks every pair twice to be safe",
-        "text_zh": "它把每一对都检查两遍，以防万一"
+        "text": "1 + 2 + 4 + 8 + ..."
        },
        {
         "label": "B",
-        "text": "If an earlier number y and x add up to target, then y = target - x",
-        "text_zh": "如果前面某个数 y 和 x 加起来等于 target，那么 y 就等于 target - x"
+        "text": "1 + 1/2 + 1/4 + 1/8 + ..."
        },
        {
         "label": "C",
-        "text": "It only works when nums is sorted",
-        "text_zh": "只有 nums 排好序时才对"
+        "text": "1 + 1 + 1 + 1 + ..."
        },
        {
         "label": "D",
-        "text": "seen holds all the numbers of nums from the start",
-        "text_zh": "seen 一开始就装着 nums 里所有的数"
+        "text": "None of them"
        }
       ],
-      "answer": "B",
-      "question_zh": "为什么只检查 `target - x in seen` 就够了？"
+      "answer": "B"
      }
     },
-    "nested": {
-     "solution": "def has_pair(nums, target):\n    for i in range(len(nums)):              # position of the first number\n        for j in range(i + 1, len(nums)):   # position of the second number, after the first\n            if nums[i] + nums[j] == target:\n                return True\n    return False\n",
-     "solution_zh": "def has_pair(nums, target):\n    for i in range(len(nums)):              # 第一个数的位置\n        for j in range(i + 1, len(nums)):   # 第二个数的位置，在第一个之后\n            if nums[i] + nums[j] == target:\n                return True\n    return False\n",
-     "quality": 0.85,
+    "elementary": {
+     "solution": "Let S = 1 + 1/2 + 1/4 + ... Then S/2 = 1/2 + 1/4 + ..., so S - S/2 = 1, giving S = 2.",
+     "quality": 0.9,
      "footprint": [
-      "list_basics",
-      "iteration",
-      "conditionals",
-      "nested_loops"
+      "basic_algebra",
+      "algebraic_manipulation"
      ],
-     "desc": "two nested loops over all pairs (slower for long lists)",
+     "desc": "subtract the shifted series",
      "questions": [
       {
-       "question": "What does has_pair([3, 8, 5], 13) return?",
-       "answer": "True",
-       "question_zh": "has_pair([3, 8, 5], 13) 返回什么？"
+       "question": "Using the same idea, what is 1 + 1/3 + 1/9 + 1/27 + ... (forever)?",
+       "answer": "3/2"
       },
       {
-       "question": "For has_pair([4, 1, 6], 7): what are i and j when it returns True? (type them like `0 1`)",
-       "answer": "1 2",
-       "question_zh": "对 has_pair([4, 1, 6], 7)：返回 True 时 i 和 j 分别是多少？（例如写 `0 1`）"
+       "question": "What is 1 - 1/2 + 1/4 - 1/8 + ... (forever)?",
+       "answer": "2/3"
       }
      ],
      "mc": {
-      "question": "Why does j start at i + 1?",
+      "question": "Which of these sums, continued forever, adds up to a finite number?",
       "options": [
        {
         "label": "A",
-        "text": "It makes no difference: j could start at 0",
-        "text_zh": "没有区别：j 从 0 开始也一样"
+        "text": "1 + 2 + 4 + 8 + ..."
        },
        {
         "label": "B",
-        "text": "Because list positions start at 1",
-        "text_zh": "因为列表的位置从 1 开始数"
+        "text": "1 + 1/2 + 1/4 + 1/8 + ..."
        },
        {
         "label": "C",
-        "text": "So that a number is never paired with itself and each pair is checked once",
-        "text_zh": "这样一个数不会和自己配对，而且每一对只检查一次"
+        "text": "1 + 1 + 1 + 1 + ..."
        },
        {
         "label": "D",
-        "text": "To make it faster for sorted lists",
-        "text_zh": "为了让排好序的列表更快"
+        "text": "None of them"
        }
       ],
-      "answer": "C",
-      "question_zh": "为什么 j 从 i + 1 开始？"
+      "answer": "B"
      }
     }
-   },
-   "ownership": [
-    "maintain_code"
-   ],
-   "n_show": null,
-   "prompt_zh": "如果列表 `nums` 里有两个不同位置的数加起来等于 `target`，返回 True，否则返回 False。"
+   }
   },
-  "ME1_arith": {
+  "M5_handshakes": {
    "domain": "math",
-   "difficulty": "easy",
-   "prompt": "What is 5 + 10 + 15 + ... + 50?",
-   "prompt_zh": "5 + 10 + 15 + … + 50 等于多少？",
+   "prompt": "In a room of 10 people, everyone shakes hands once with everyone else. How many handshakes?",
+   "answer": "45",
    "paths": {
-    "formula": {
-     "solution": "This is an arithmetic series: first term 5, last term 50, step 5, so there are (50 - 5)/5 + 1 = 10 terms.  \nSum = number of terms × (first + last) / 2 = 10 × (5 + 50) / 2 = **275**.",
-     "solution_zh": "这是一个等差数列：首项 5，末项 50，公差 5，所以一共 (50 − 5)/5 + 1 = 10 项。  \n和 = 项数 ×（首项 + 末项）/ 2 = 10 × (5 + 50) / 2 = **275**。",
+    "over_derived": {
+     "solution": "Each handshake is a choice of 2 people out of 10, so the answer is the binomial coefficient C(10, 2). By the binomial theorem it is the coefficient of x^2 in (1 + x)^10 = sum over k of C(10, k) x^k: each of the 10 factors (1 + x) contributes either 1 or x, and the x^2 terms count the ways to pick 2 of the 10 factors. So C(10, 2) = 10!/(2! x 8!) = 45.",
      "quality": 0.95,
      "footprint": [
-      "sequences_series"
-     ],
-     "desc": "arithmetic series formula",
-     "questions": [
-      {
-       "question": "Using the same idea, what is 3 + 6 + 9 + ... + 30?",
-       "answer": "165",
-       "question_zh": "用同样的思路，3 + 6 + 9 + … + 30 等于多少？"
-      }
-     ],
-     "mc": {
-      "question": "Which expression gives 4 + 8 + 12 + ... + 40?",
-      "options": [
-       {
-        "label": "A",
-        "text": "40 × 41 / 2",
-        "text_zh": "40 × 41 / 2"
-       },
-       {
-        "label": "B",
-        "text": "(4 + 40) / 2",
-        "text_zh": "(4 + 40) / 2"
-       },
-       {
-        "label": "C",
-        "text": "10 × (4 + 40) / 2",
-        "text_zh": "10 × (4 + 40) / 2"
-       },
-       {
-        "label": "D",
-        "text": "10 × 40",
-        "text_zh": "10 × 40"
-       }
-      ],
-      "answer": "C",
-      "question_zh": "下面哪个式子等于 4 + 8 + 12 + … + 40？"
-     }
-    },
-    "pairing": {
-     "solution": "Write the 10 numbers 5, 10, ..., 50 and pair the first with the last, the second with the second-to-last, and so on: 5 + 50 = 55, 10 + 45 = 55, 15 + 40 = 55, ...  \nThere are 5 such pairs, each adding up to 55, so the total is 5 × 55 = **275**.",
-     "solution_zh": "把 5, 10, …, 50 这 10 个数写出来，第一个和最后一个配对，第二个和倒数第二个配对，依此类推：5 + 50 = 55，10 + 45 = 55，15 + 40 = 55，……  \n一共 5 对，每对都是 55，所以总和是 5 × 55 = **275**。",
-     "quality": 0.85,
-     "footprint": [
-      "arithmetic"
-     ],
-     "desc": "pair first and last",
-     "questions": [
-      {
-       "question": "Using the same idea, what is 3 + 6 + 9 + ... + 30?",
-       "answer": "165",
-       "question_zh": "用同样的思路，3 + 6 + 9 + … + 30 等于多少？"
-      }
-     ],
-     "mc": {
-      "question": "Which expression gives 4 + 8 + 12 + ... + 40?",
-      "options": [
-       {
-        "label": "A",
-        "text": "40 × 41 / 2",
-        "text_zh": "40 × 41 / 2"
-       },
-       {
-        "label": "B",
-        "text": "(4 + 40) / 2",
-        "text_zh": "(4 + 40) / 2"
-       },
-       {
-        "label": "C",
-        "text": "10 × (4 + 40) / 2",
-        "text_zh": "10 × (4 + 40) / 2"
-       },
-       {
-        "label": "D",
-        "text": "10 × 40",
-        "text_zh": "10 × 40"
-       }
-      ],
-      "answer": "C",
-      "question_zh": "下面哪个式子等于 4 + 8 + 12 + … + 40？"
-     }
-    }
-   },
-   "ownership": [
-    "explain_to_others"
-   ],
-   "n_show": 1
-  },
-  "ME2_hand": {
-   "domain": "math",
-   "difficulty": "easy",
-   "prompt": "6 people are in a room, and each person shakes hands once with every other person. How many handshakes are there?",
-   "prompt_zh": "房间里有 6 个人，每个人都和其他每个人各握一次手。一共握了多少次手？",
-   "paths": {
-    "choose": {
-     "solution": "Each handshake is one pair of people, so count the pairs:  \nC(6, 2) = 6! / (2! × 4!) = (6 × 5) / 2 = **15**.",
-     "solution_zh": "每次握手就是一对人，所以只要数有多少对：  \nC(6, 2) = 6! / (2! × 4!) = (6 × 5) / 2 = **15**。",
-     "quality": 0.95,
-     "footprint": [
+      "generating_functions",
       "combinatorics"
      ],
-     "desc": "n choose 2",
+     "desc": "binomial theorem: coefficient of x^2 in (1 + x)^10",
      "questions": [
       {
-       "question": "With the same rule, how many handshakes are there among 8 people?",
-       "answer": "28",
-       "question_zh": "同样的规则，8 个人一共握多少次手？"
+       "question": "At a meeting of 12 people, everyone shakes hands once with everyone else. How many handshakes?",
+       "answer": "66"
+      },
+      {
+       "question": "In how many ways can you choose a committee of 3 people out of 6?",
+       "answer": "20"
       }
      ],
      "mc": {
-      "question": "Why is the number of handshakes among n people n × (n − 1) / 2 and not n × (n − 1)?",
+      "question": "Why is the number of handshakes among n people n x (n - 1) / 2 and not n x (n - 1)?",
       "options": [
        {
         "label": "A",
-        "text": "n × (n − 1) counts every handshake twice, once from each of the two people",
-        "text_zh": "n × (n − 1) 把每次握手都算了两次（两个人各算一次）"
+        "text": "The last person has nobody left to shake hands with"
        },
        {
         "label": "B",
-        "text": "Nobody shakes their own hand",
-        "text_zh": "没有人和自己握手"
+        "text": "Nobody shakes their own hand"
        },
        {
         "label": "C",
-        "text": "The last person has nobody left to shake hands with",
-        "text_zh": "最后一个人没有人可以握手了"
+        "text": "n x (n - 1) counts every handshake twice, once from each of the two people"
        },
        {
         "label": "D",
-        "text": "n × (n − 1) only works when n is even",
-        "text_zh": "n × (n − 1) 只在 n 是偶数时成立"
+        "text": "n x (n - 1) only works when n is even"
        }
       ],
-      "answer": "A",
-      "question_zh": "为什么 n 个人握手的次数是 n × (n − 1) / 2，而不是 n × (n − 1)？"
+      "answer": "C"
      }
     },
-    "count": {
-     "solution": "Each of the 6 people shakes hands with the other 5: 6 × 5 = 30.  \nBut this counts every handshake twice (once for each of the two people), so there are 30 / 2 = **15**.",
-     "solution_zh": "6 个人每人都和另外 5 个人握手：6 × 5 = 30。  \n但这样每次握手被算了两次（两个人各算一次），所以实际是 30 / 2 = **15** 次。",
-     "quality": 0.85,
+    "elementary": {
+     "solution": "Each handshake is a pair of people, so count pairs: C(10,2) = 10x9/2 = 45.",
+     "quality": 0.9,
      "footprint": [
-      "counting"
+      "counting",
+      "arithmetic"
      ],
-     "desc": "count from each person, then halve",
+     "desc": "count the pairs",
      "questions": [
       {
-       "question": "With the same rule, how many handshakes are there among 8 people?",
-       "answer": "28",
-       "question_zh": "同样的规则，8 个人一共握多少次手？"
+       "question": "At a meeting of 12 people, everyone shakes hands once with everyone else. How many handshakes?",
+       "answer": "66"
+      },
+      {
+       "question": "In how many ways can you choose a committee of 3 people out of 6?",
+       "answer": "20"
       }
      ],
      "mc": {
-      "question": "Why is the number of handshakes among n people n × (n − 1) / 2 and not n × (n − 1)?",
+      "question": "Why is the number of handshakes among n people n x (n - 1) / 2 and not n x (n - 1)?",
       "options": [
        {
         "label": "A",
-        "text": "n × (n − 1) counts every handshake twice, once from each of the two people",
-        "text_zh": "n × (n − 1) 把每次握手都算了两次（两个人各算一次）"
+        "text": "The last person has nobody left to shake hands with"
        },
        {
         "label": "B",
-        "text": "Nobody shakes their own hand",
-        "text_zh": "没有人和自己握手"
+        "text": "Nobody shakes their own hand"
        },
        {
         "label": "C",
-        "text": "The last person has nobody left to shake hands with",
-        "text_zh": "最后一个人没有人可以握手了"
+        "text": "n x (n - 1) counts every handshake twice, once from each of the two people"
        },
        {
         "label": "D",
-        "text": "n × (n − 1) only works when n is even",
-        "text_zh": "n × (n − 1) 只在 n 是偶数时成立"
+        "text": "n x (n - 1) only works when n is even"
        }
       ],
-      "answer": "A",
-      "question_zh": "为什么 n 个人握手的次数是 n × (n − 1) / 2，而不是 n × (n − 1)？"
+      "answer": "C"
      }
     }
-   },
-   "ownership": [
-    "explain_to_others"
-   ],
-   "n_show": 1
-  },
-  "MH1_fence": {
-   "domain": "math",
-   "difficulty": "hard",
-   "prompt": "You have 40 m of fence to build a rectangular pen. What is the largest area (in m²) it can enclose?",
-   "prompt_zh": "你有 40 米长的围栏，要围成一个长方形。最多能围出多大的面积（平方米）？",
-   "paths": {
-    "derivative": {
-     "solution": "Let the width be x m. From 2x + 2y = 40 the length is y = 20 − x, so the area is  \nA(x) = x(20 − x) = 20x − x².  \nSet the derivative to zero: A′(x) = 20 − 2x = 0, so x = 10.  \nSince A″(x) = −2 < 0, this is a maximum.  \nLargest area: A(10) = 10 × 10 = **100 m²**.",
-     "solution_zh": "设宽为 x 米。由 2x + 2y = 40 得长 y = 20 − x，所以面积  \nA(x) = x(20 − x) = 20x − x²。  \n令导数为 0：A′(x) = 20 − 2x = 0，得 x = 10。  \n因为 A″(x) = −2 < 0，这是最大值。  \n最大面积：A(10) = 10 × 10 = **100 平方米**。",
-     "quality": 0.95,
-     "footprint": [
-      "basic_algebra",
-      "calculus_integration"
-     ],
-     "desc": "set the derivative to zero",
-     "questions": [
-      {
-       "question": "Same question with 60 m of fence: what is the largest area (in m²)?",
-       "answer": "225",
-       "question_zh": "同样的问题，围栏长 60 米：最大面积是多少平方米？"
-      },
-      {
-       "question": "A pen is built against a long wall, so fence is needed on 3 sides only. With 40 m of fence, what is the largest area (in m²)?",
-       "answer": "200",
-       "question_zh": "靠着一堵很长的墙围，只需要围 3 条边。用 40 米围栏，最大面积是多少平方米？"
-      }
-     ],
-     "mc": {
-      "question": "At the best width x = 10 m (40 m of fence), which statement is true?",
-      "options": [
-       {
-        "label": "A",
-        "text": "Making the width a bit larger or a bit smaller both make the area smaller",
-        "text_zh": "宽度稍微变大或稍微变小，面积都会变小"
-       },
-       {
-        "label": "B",
-        "text": "The area is 0 at x = 10",
-        "text_zh": "x = 10 时面积是 0"
-       },
-       {
-        "label": "C",
-        "text": "Every width gives the same area",
-        "text_zh": "宽度是多少，面积都一样"
-       },
-       {
-        "label": "D",
-        "text": "Making the width larger always makes the area larger",
-        "text_zh": "宽度越大，面积总是越大"
-       }
-      ],
-      "answer": "A",
-      "question_zh": "在最佳宽度 x = 10 米（40 米围栏）时，下面哪句话是对的？"
-     }
-    },
-    "square": {
-     "solution": "Let the width be x m; the length is then 20 − x, so the area is x(20 − x) = 20x − x².  \nRewrite it (complete the square): 20x − x² = 100 − (x − 10)².  \nA square such as (x − 10)² is never negative, so the area is at most 100, and it is exactly 100 when x = 10.  \nLargest area: **100 m²**.",
-     "solution_zh": "设宽为 x 米，长就是 20 − x，面积是 x(20 − x) = 20x − x²。  \n把它改写（配方）：20x − x² = 100 − (x − 10)²。  \n平方 (x − 10)² 永远不会是负数，所以面积最多是 100，并且 x = 10 时正好是 100。  \n最大面积：**100 平方米**。",
-     "quality": 0.85,
-     "footprint": [
-      "basic_algebra",
-      "algebraic_manipulation"
-     ],
-     "desc": "complete the square",
-     "questions": [
-      {
-       "question": "Same question with 60 m of fence: what is the largest area (in m²)?",
-       "answer": "225",
-       "question_zh": "同样的问题，围栏长 60 米：最大面积是多少平方米？"
-      },
-      {
-       "question": "A pen is built against a long wall, so fence is needed on 3 sides only. With 40 m of fence, what is the largest area (in m²)?",
-       "answer": "200",
-       "question_zh": "靠着一堵很长的墙围，只需要围 3 条边。用 40 米围栏，最大面积是多少平方米？"
-      }
-     ],
-     "mc": {
-      "question": "At the best width x = 10 m (40 m of fence), which statement is true?",
-      "options": [
-       {
-        "label": "A",
-        "text": "Making the width a bit larger or a bit smaller both make the area smaller",
-        "text_zh": "宽度稍微变大或稍微变小，面积都会变小"
-       },
-       {
-        "label": "B",
-        "text": "The area is 0 at x = 10",
-        "text_zh": "x = 10 时面积是 0"
-       },
-       {
-        "label": "C",
-        "text": "Every width gives the same area",
-        "text_zh": "宽度是多少，面积都一样"
-       },
-       {
-        "label": "D",
-        "text": "Making the width larger always makes the area larger",
-        "text_zh": "宽度越大，面积总是越大"
-       }
-      ],
-      "answer": "A",
-      "question_zh": "在最佳宽度 x = 10 米（40 米围栏）时，下面哪句话是对的？"
-     }
-    }
-   },
-   "ownership": [
-    "explain_to_others"
-   ],
-   "n_show": null
-  },
-  "MH2_series": {
-   "domain": "math",
-   "difficulty": "hard",
-   "prompt": "What is 1/2 + 2/4 + 3/8 + 4/16 + ... (forever)?",
-   "prompt_zh": "1/2 + 2/4 + 3/8 + 4/16 + …（一直加下去）等于多少？",
-   "paths": {
-    "derivative": {
-     "solution": "Start from the geometric series 1 + x + x² + x³ + ... = 1/(1 − x), for |x| < 1.  \nDifferentiate both sides: 1 + 2x + 3x² + ... = 1/(1 − x)².  \nMultiply by x: x + 2x² + 3x³ + ... = x/(1 − x)².  \nOur sum is this with x = 1/2: (1/2) / (1/2)² = **2**.",
-     "solution_zh": "从等比级数出发：1 + x + x² + x³ + … = 1/(1 − x)，其中 |x| < 1。  \n两边求导：1 + 2x + 3x² + … = 1/(1 − x)²。  \n两边乘以 x：x + 2x² + 3x³ + … = x/(1 − x)²。  \n我们的和就是 x = 1/2 的情形：(1/2) / (1/2)² = **2**。",
-     "quality": 0.95,
-     "footprint": [
-      "geometric_series",
-      "calculus_integration"
-     ],
-     "desc": "differentiate the geometric series",
-     "questions": [
-      {
-       "question": "What is 1/3 + 2/9 + 3/27 + 4/81 + ... (forever)?",
-       "answer": "3/4",
-       "question_zh": "1/3 + 2/9 + 3/27 + 4/81 + …（一直加下去）等于多少？"
-      },
-      {
-       "question": "You roll a fair die until a 6 comes up. On average, how many rolls does it take?",
-       "answer": "6",
-       "question_zh": "掷一个均匀的骰子，直到掷出 6 为止。平均要掷几次？"
-      }
-     ],
-     "mc": {
-      "question": "The numerators 1, 2, 3, 4, ... keep growing. Why is the sum still a finite number?",
-      "options": [
-       {
-        "label": "A",
-        "text": "Every term is less than 1",
-        "text_zh": "每一项都小于 1"
-       },
-       {
-        "label": "B",
-        "text": "It is not finite: the sum grows forever",
-        "text_zh": "不是有限的：和会一直变大"
-       },
-       {
-        "label": "C",
-        "text": "The denominators double every step, much faster than the numerators grow",
-        "text_zh": "分母每一步都翻倍，比分子增长快得多"
-       },
-       {
-        "label": "D",
-        "text": "The numerators stop growing after a while",
-        "text_zh": "分子过一阵就不再变大了"
-       }
-      ],
-      "answer": "C",
-      "question_zh": "分子 1, 2, 3, 4, … 一直在变大，为什么和仍然是一个有限的数？"
-     }
-    },
-    "shift": {
-     "solution": "Call the sum S = 1/2 + 2/4 + 3/8 + 4/16 + ...  \nHalve it: S/2 = 1/4 + 2/8 + 3/16 + ...  \nSubtract, lining up equal denominators: S − S/2 = 1/2 + 1/4 + 1/8 + 1/16 + ... = 1.  \nSo S/2 = 1 and S = **2**.",
-     "solution_zh": "设和为 S = 1/2 + 2/4 + 3/8 + 4/16 + …  \n两边除以 2：S/2 = 1/4 + 2/8 + 3/16 + …  \n两式相减（分母相同的项对齐）：S − S/2 = 1/2 + 1/4 + 1/8 + 1/16 + … = 1。  \n所以 S/2 = 1，S = **2**。",
-     "quality": 0.85,
-     "footprint": [
-      "geometric_series",
-      "algebraic_manipulation"
-     ],
-     "desc": "shift and subtract",
-     "questions": [
-      {
-       "question": "What is 1/3 + 2/9 + 3/27 + 4/81 + ... (forever)?",
-       "answer": "3/4",
-       "question_zh": "1/3 + 2/9 + 3/27 + 4/81 + …（一直加下去）等于多少？"
-      },
-      {
-       "question": "You roll a fair die until a 6 comes up. On average, how many rolls does it take?",
-       "answer": "6",
-       "question_zh": "掷一个均匀的骰子，直到掷出 6 为止。平均要掷几次？"
-      }
-     ],
-     "mc": {
-      "question": "The numerators 1, 2, 3, 4, ... keep growing. Why is the sum still a finite number?",
-      "options": [
-       {
-        "label": "A",
-        "text": "Every term is less than 1",
-        "text_zh": "每一项都小于 1"
-       },
-       {
-        "label": "B",
-        "text": "It is not finite: the sum grows forever",
-        "text_zh": "不是有限的：和会一直变大"
-       },
-       {
-        "label": "C",
-        "text": "The denominators double every step, much faster than the numerators grow",
-        "text_zh": "分母每一步都翻倍，比分子增长快得多"
-       },
-       {
-        "label": "D",
-        "text": "The numerators stop growing after a while",
-        "text_zh": "分子过一阵就不再变大了"
-       }
-      ],
-      "answer": "C",
-      "question_zh": "分子 1, 2, 3, 4, … 一直在变大，为什么和仍然是一个有限的数？"
-     }
-    }
-   },
-   "ownership": [
-    "explain_to_others"
-   ],
-   "n_show": null
+   }
   }
  },
  "primers": {
   "variables": {
-   "kind": "code",
    "text": "A variable is a name that stores a value, like a labelled box. `count = 0` puts 0 into the box called count. `count = count + 1` takes what is in the box, adds 1, and puts the result back in the same box.",
    "example": "count = 0\ncount = count + 1\nprint(count)   # prints 1",
    "steps": [
@@ -1289,7 +619,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "After `x = 5` and then `x = x + 2`, what is stored in x?",
     "options": [
@@ -1310,7 +640,6 @@
    }
   },
   "list_basics": {
-   "kind": "code",
    "text": "A list holds several values in order, written in square brackets: `scores = [70, 40, 90]`. `len(scores)` tells how many values it holds (here 3). `[]` is an empty list, and `result.append(x)` adds x to the end of the list called result.",
    "example": "a = []\na.append(5)\na.append(8)\nprint(a)        # prints [5, 8]\nprint(len(a))   # prints 2",
    "steps": [
@@ -1337,7 +666,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "After `a = [4]` and then `a.append(9)`, what is a?",
     "options": [
@@ -1358,7 +687,6 @@
    }
   },
   "iteration": {
-   "kind": "code",
    "text": "A for loop repeats the indented lines once for every item in a list. In `for s in scores:`, the name s first takes the first item and the indented lines run; then s takes the second item and they run again; and so on until every item has had its turn.",
    "example": "for s in [70, 40, 90]:\n    print(s)   # prints 70, then 40, then 90",
    "steps": [
@@ -1381,7 +709,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "How many times do the indented lines run in `for s in [3, 8, 1, 6]:`?",
     "options": [
@@ -1402,7 +730,6 @@
    }
   },
   "conditionals": {
-   "kind": "code",
    "text": "An if statement runs its indented lines only when the condition after `if` is true. `if s >= 60:` means \"if s is 60 or more\". `>=` means \"greater than or equal to\", `<` means \"less than\", and `<=` means \"less than or equal to\".",
    "example": "s = 75\nif s >= 60:\n    print('pass')   # runs, because 75 >= 60 is true",
    "steps": [
@@ -1424,7 +751,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "With s = 59, does the indented line under `if s >= 60:` run?",
     "options": [
@@ -1445,7 +772,6 @@
    }
   },
   "comprehension": {
-   "kind": "code",
    "text": "A list comprehension builds a new list in one line. `[s for s in scores if s >= 60]` means: go through scores one item at a time, and keep each s for which s >= 60. It does the same job as a for loop with an if and append, written shorter.",
    "example": "scores = [70, 40, 90]\nprint([s for s in scores if s >= 60])   # prints [70, 90]",
    "steps": [
@@ -1468,7 +794,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "What is `[x for x in [1, 5, 9] if x > 3]`?",
     "options": [
@@ -1489,7 +815,6 @@
    }
   },
   "dict": {
-   "kind": "code",
    "text": "A dictionary stores pairs of key and value, like a phone book. `memo = {}` is an empty dictionary, `memo[3] = 3` stores the value 3 under the key 3, `memo[3]` reads it back, and `3 in memo` checks whether the key 3 is stored.",
    "example": "memo = {}\nmemo[3] = 3\nprint(memo[3])   # prints 3\nprint(4 in memo) # prints False",
    "steps": [
@@ -1516,7 +841,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "After `d = {}` and then `d['a'] = 5`, what is `'a' in d`?",
     "options": [
@@ -1537,7 +862,6 @@
    }
   },
   "recursion": {
-   "kind": "code",
    "text": "A recursive function calls itself on a smaller version of the same problem. It needs a stopping case that answers directly, such as `if n <= 2: return n`. Every other call breaks the problem into smaller ones until it reaches the stopping case.",
    "example": "def countdown(n):\n    if n == 0:          # stopping case\n        return\n    print(n)\n    countdown(n - 1)    # the same function, with a smaller n\n\ncountdown(3)   # prints 3, 2, 1",
    "steps": [
@@ -1560,7 +884,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "With the function below, what is f(3)?",
     "options": [
@@ -1582,7 +906,6 @@
    }
   },
   "memoization": {
-   "kind": "code",
    "text": "Memoization means remembering answers you have already computed, usually in a dictionary, so the same sub-problem is never computed twice. Before computing f(n), look it up; if it is there, reuse it; if not, compute it once and store it.",
    "example": "memo = {}\ndef square(n):\n    if n not in memo:      # not computed yet?\n        memo[n] = n * n    # compute once and store it\n    return memo[n]         # reuse the stored answer\n\nsquare(4)\nsquare(4)   # the second call only looks up 16",
    "steps": [
@@ -1603,7 +926,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "With the memo version of square above, you call square(4) three times. How many times is n * n actually worked out?",
     "options": [
@@ -1620,20 +943,17 @@
       "text": "Once"
      }
     ],
-    "answer": "C",
-    "question_zh": "用上面带 memo 的 square，连续调用 square(4) 三次。n * n 实际被计算了几次？"
+    "answer": "C"
    }
   },
   "dynamic_programming": {
-   "kind": "code",
    "text": "Dynamic programming solves a big problem by building it up from smaller ones and reusing their answers. For the stairs: your last move onto step n is either 1 step (from step n-1) or 2 steps (from step n-2), so ways(n) = ways(n-1) + ways(n-2). Start at the bottom and work upwards, keeping only the answers you still need.",
    "example": "ways = [1, 1]                  # ways to reach step 0 and step 1\nfor i in range(2, 5):\n    ways.append(ways[i - 1] + ways[i - 2])\nprint(ways)   # prints [1, 1, 2, 3, 5]",
    "steps": [
     "step 2: ways(1) + ways(0) = 1 + 1 = 2",
     "step 3: ways(2) + ways(1) = 2 + 1 = 3",
     "step 4: ways(3) + ways(2) = 3 + 2 = 5",
-    "each new answer only needs the two answers just before it",
-    "in the stairs code, a and b are the last two numbers of this list: each round, a takes b's value and b becomes a + b (the next number)"
+    "each new answer only needs the two answers just before it"
    ],
    "links": {
     "en": [
@@ -1649,7 +969,7 @@
      }
     ]
    },
-   "source": "written for this study",
+   "source": "written for this study (v2)",
    "check": {
     "question": "If ways(6) = 13 and ways(7) = 21, what is ways(8)?",
     "options": [
@@ -1667,519 +987,45 @@
      }
     ],
     "answer": "C"
-   },
-   "steps_extra_zh": "爬楼梯的代码里，a 和 b 就是这个列表最后两个数：每转一轮，a 变成原来的 b，b 变成 a + b（下一个数）"
-  },
-  "hashing": {
-   "kind": "code",
-   "text": "A set holds values without repeats, and it answers \"is x in here?\" at once, without looking through every item. `seen = set()` makes an empty set, `seen.add(5)` puts 5 in, and `5 in seen` is True. Python's dictionaries and `Counter` use the same trick (called hashing) to find a key fast.",
-   "example": "seen = set()\nseen.add(5)\nseen.add(5)\nprint(seen)        # prints {5}: no repeats\nprint(5 in seen)   # prints True\nprint(7 in seen)   # prints False",
-   "steps": [
-    "`seen = set()`: an empty set",
-    "`seen.add(5)`: seen is {5}",
-    "`seen.add(5)` again: 5 is already there, so seen stays {5}",
-    "`5 in seen` is True, `7 in seen` is False"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "W3Schools: Python sets",
-      "url": "https://www.w3schools.com/python/python_sets.asp"
-     }
-    ],
-    "zh": [
-     {
-      "title": "菜鸟教程《Python3 集合》",
-      "url": "https://www.runoob.com/python3/python3-set.html"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "After `s = set()`, `s.add(3)`, `s.add(3)` and `s.add(4)`, what is len(s)?",
-    "options": [
-     {
-      "label": "A",
-      "text": "1"
-     },
-     {
-      "label": "B",
-      "text": "3"
-     },
-     {
-      "label": "C",
-      "text": "2"
-     }
-    ],
-    "answer": "C",
-    "question_zh": "依次执行 `s = set()`、`s.add(3)`、`s.add(3)`、`s.add(4)` 之后，len(s) 是多少？"
-   },
-   "text_zh": "集合（set）里的值不会重复，而且能立刻回答\"x 在不在里面\"，不用一个个去找。`seen = set()` 建一个空集合，`seen.add(5)` 把 5 放进去，`5 in seen` 就是 True。Python 的字典和 `Counter` 用的也是这个办法（叫哈希），所以查找很快。",
-   "example_zh": "seen = set()\nseen.add(5)\nseen.add(5)\nprint(seen)        # 输出 {5}：不会重复\nprint(5 in seen)   # 输出 True\nprint(7 in seen)   # 输出 False",
-   "steps_zh": [
-    "`seen = set()`：一个空集合",
-    "`seen.add(5)`：seen 变成 {5}",
-    "再 `seen.add(5)`：5 已经在里面了，seen 还是 {5}",
-    "`5 in seen` 是 True，`7 in seen` 是 False"
-   ]
-  },
-  "nested_loops": {
-   "kind": "code",
-   "text": "A loop inside another loop: for every round of the outer loop, the inner loop runs all of its rounds. `range(3)` gives the positions 0, 1, 2. With `for i in range(3):` and inside it `for j in range(i + 1, 3):`, every pair of positions (i, j) with i before j is visited exactly once.",
-   "example": "for i in range(3):\n    for j in range(i + 1, 3):\n        print(i, j)   # prints 0 1, then 0 2, then 1 2",
-   "steps": [
-    "i = 0: j runs over 1, 2, printing 0 1 and 0 2",
-    "i = 1: j runs over 2, printing 1 2",
-    "i = 2: j would start at 3, so the inner loop does not run",
-    "every pair is visited once, and never (i, i)"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "W3Schools: Python nested loops",
-      "url": "https://www.w3schools.com/python/gloss_python_for_nested.asp"
-     }
-    ],
-    "zh": [
-     {
-      "title": "菜鸟教程《Python 循环嵌套》",
-      "url": "https://www.runoob.com/python/python-nested-loops.html"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "How many times does the code below print?",
-    "options": [
-     {
-      "label": "A",
-      "text": "3"
-     },
-     {
-      "label": "B",
-      "text": "5"
-     },
-     {
-      "label": "C",
-      "text": "6"
-     }
-    ],
-    "answer": "C",
-    "question_zh": "下面的代码一共输出几次？",
-    "code": "for i in range(2):\n    for j in range(3):\n        print(i, j)"
-   },
-   "text_zh": "循环里面再套一个循环：外层每转一轮，内层就把自己的所有轮都转一遍。`range(3)` 给出位置 0、1、2。外层 `for i in range(3):`、内层 `for j in range(i + 1, 3):`，就能把 i 在前、j 在后的每一对位置 (i, j) 恰好走一遍。",
-   "example_zh": "for i in range(3):\n    for j in range(i + 1, 3):\n        print(i, j)   # 依次输出 0 1、0 2、1 2",
-   "steps_zh": [
-    "i = 0：j 取 1、2，输出 0 1 和 0 2",
-    "i = 1：j 取 2，输出 1 2",
-    "i = 2：j 要从 3 开始，所以内层不执行",
-    "每一对只走一次，也不会出现 (i, i)"
-   ]
-  },
-  "basic_algebra": {
-   "kind": "math",
-   "text": "Algebra uses a letter such as x for an unknown number. You rewrite an equation, doing the same thing to both sides, until the letter stands alone.",
-   "example": "2x + 3 = 11  \n→ subtract 3 from both sides: 2x = 8  \n→ divide both sides by 2: x = 4",
-   "steps": [
-    "the goal is x alone on one side",
-    "first remove the + 3 (subtract 3 on both sides)",
-    "then remove the × 2 (divide both sides by 2)",
-    "check: 2 × 4 + 3 = 11 ✓"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "Wikipedia: Elementary algebra",
-      "url": "https://en.wikipedia.org/wiki/Elementary_algebra"
-     }
-    ],
-    "zh": []
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "If 3x − 5 = 10, what is x?",
-    "options": [
-     {
-      "label": "A",
-      "text": "5"
-     },
-     {
-      "label": "B",
-      "text": "5/3"
-     },
-     {
-      "label": "C",
-      "text": "15"
-     }
-    ],
-    "answer": "A",
-    "question_zh": "若 3x − 5 = 10，x 是多少？"
-   },
-   "text_zh": "代数用一个字母（比如 x）代表未知的数。对等式两边做同样的运算，一步步改写，直到等号一边只剩下这个字母。",
-   "example_zh": "2x + 3 = 11  \n→ 两边都减 3：2x = 8  \n→ 两边都除以 2：x = 4",
-   "steps_zh": [
-    "目标是让一边只剩 x",
-    "先去掉 + 3（两边都减 3）",
-    "再去掉 × 2（两边都除以 2）",
-    "检验：2 × 4 + 3 = 11 ✓"
-   ]
-  },
-  "algebraic_manipulation": {
-   "kind": "math",
-   "text": "Rewriting an expression or equation into an equal form that is easier to read. Two tricks used here. (1) Completing the square: 20x − x² = 100 − (x − 10)². A square is never negative, so the right side shows at a glance that the largest value is 100, at x = 10. (2) Subtracting one equation from another to cancel the parts that go on forever, for example S − S/2.",
-   "example": "Check the completed square: 100 − (x − 10)² = 100 − (x² − 20x + 100) = 20x − x² ✓",
-   "steps": [
-    "(x − 10)² = x² − 20x + 100",
-    "so 100 − (x − 10)² = 100 − x² + 20x − 100 = 20x − x²",
-    "(x − 10)² ≥ 0, so 20x − x² ≤ 100",
-    "it equals 100 only when x − 10 = 0, i.e. x = 10"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "Wikipedia: Completing the square",
-      "url": "https://en.wikipedia.org/wiki/Completing_the_square"
-     }
-    ],
-    "zh": [
-     {
-      "title": "维基百科：配方法",
-      "url": "https://zh.wikipedia.org/wiki/配方法"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "6x − x² = 9 − (x − 3)². For which x is 6x − x² as large as possible?",
-    "options": [
-     {
-      "label": "A",
-      "text": "9"
-     },
-     {
-      "label": "B",
-      "text": "3"
-     },
-     {
-      "label": "C",
-      "text": "6"
-     }
-    ],
-    "answer": "B",
-    "question_zh": "6x − x² = 9 − (x − 3)²。x 取多少时 6x − x² 最大？"
-   },
-   "text_zh": "把一个式子或等式改写成相等、但更好看出答案的形式。这里用到两个技巧。（1）配方：20x − x² = 100 − (x − 10)²。平方永远不会是负数，所以右边一眼就能看出最大值是 100，在 x = 10 时取到。（2）两个等式相减，把\"一直加下去\"的部分抵消掉，例如 S − S/2。",
-   "example_zh": "验证配方：100 − (x − 10)² = 100 − (x² − 20x + 100) = 20x − x² ✓",
-   "steps_zh": [
-    "(x − 10)² = x² − 20x + 100",
-    "所以 100 − (x − 10)² = 100 − x² + 20x − 100 = 20x − x²",
-    "(x − 10)² ≥ 0，所以 20x − x² ≤ 100",
-    "只有 x − 10 = 0，也就是 x = 10 时才等于 100"
-   ]
-  },
-  "sequences_series": {
-   "kind": "math",
-   "text": "An arithmetic sequence goes up by the same step each time (5, 10, 15, ...). Its sum is (number of terms) × (first + last) / 2: pairing the first term with the last, the second with the second-to-last, and so on, gives pairs with the same total.",
-   "example": "2 + 4 + 6 + 8 + 10: 5 terms, so (2 + 10) × 5 / 2 = 30",
-   "steps": [
-    "pairs: 2 + 10 = 12, 4 + 8 = 12, and 6 is left in the middle (half of 12)",
-    "5 terms make 5/2 pairs of 12",
-    "5/2 × 12 = 30 ✓"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "Wikipedia: Arithmetic progression",
-      "url": "https://en.wikipedia.org/wiki/Arithmetic_progression"
-     }
-    ],
-    "zh": [
-     {
-      "title": "维基百科：等差数列",
-      "url": "https://zh.wikipedia.org/wiki/等差数列"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "What is 1 + 2 + 3 + ... + 10?",
-    "options": [
-     {
-      "label": "A",
-      "text": "100"
-     },
-     {
-      "label": "B",
-      "text": "55"
-     },
-     {
-      "label": "C",
-      "text": "50"
-     }
-    ],
-    "answer": "B",
-    "question_zh": "1 + 2 + 3 + … + 10 等于多少？"
-   },
-   "text_zh": "等差数列每次增加同样的数（5, 10, 15, …）。它的和 = 项数 ×（首项 + 末项）/ 2：第一项和最后一项配对、第二项和倒数第二项配对……每一对的和都一样。",
-   "example_zh": "2 + 4 + 6 + 8 + 10：一共 5 项，所以 (2 + 10) × 5 / 2 = 30",
-   "steps_zh": [
-    "配对：2 + 10 = 12，4 + 8 = 12，中间剩下 6（正好是 12 的一半）",
-    "5 项相当于 5/2 对，每对 12",
-    "5/2 × 12 = 30 ✓"
-   ]
+   }
   },
   "geometric_series": {
-   "kind": "math",
-   "text": "In a geometric series each term is the previous one multiplied by the same ratio r. When r is between −1 and 1 the terms shrink so fast that the sum, continued forever, is a finite number: a + ar + ar² + ... = a / (1 − r).",
-   "example": "1 + 1/2 + 1/4 + 1/8 + ... = 1 / (1 − 1/2) = 2",
-   "steps": [
-    "after 1 term: 1",
-    "after 2 terms: 1.5",
-    "after 3 terms: 1.75",
-    "after 4 terms: 1.875",
-    "each step covers half of the remaining gap to 2, so the sum gets as close to 2 as you like"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "Wikipedia: Geometric series",
-      "url": "https://en.wikipedia.org/wiki/Geometric_series"
-     }
-    ],
-    "zh": [
-     {
-      "title": "维基百科：等比数列",
-      "url": "https://zh.wikipedia.org/wiki/等比数列"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "What is 1 + 1/3 + 1/9 + 1/27 + ... (forever)?",
-    "options": [
-     {
-      "label": "A",
-      "text": "4/3"
-     },
-     {
-      "label": "B",
-      "text": "3"
-     },
-     {
-      "label": "C",
-      "text": "3/2"
-     }
-    ],
-    "answer": "C",
-    "question_zh": "1 + 1/3 + 1/9 + 1/27 + …（一直加下去）等于多少？"
-   },
-   "text_zh": "等比级数里，每一项都是前一项乘以同一个比 r。当 r 在 −1 和 1 之间时，各项缩小得很快，一直加下去的和是一个有限的数：a + ar + ar² + … = a / (1 − r)。",
-   "example_zh": "1 + 1/2 + 1/4 + 1/8 + … = 1 / (1 − 1/2) = 2",
-   "steps_zh": [
-    "加 1 项：1",
-    "加 2 项：1.5",
-    "加 3 项：1.75",
-    "加 4 项：1.875",
-    "每一步都补上离 2 剩下距离的一半，所以和可以无限接近 2"
-   ]
+   "text": "A geometric series adds numbers where each term is the previous one multiplied by the same ratio, like 1, 1/2, 1/4, ... When the ratio is between -1 and 1 the terms shrink fast enough that the infinite sum settles on a finite value.",
+   "source": "written for this study"
+  },
+  "complex_analysis": {
+   "text": "Complex analysis studies functions of complex numbers (numbers like 3 + 4i). A function given by an infinite sum can sometimes be rewritten as a simple formula, and that formula can then be evaluated directly at the point you care about.",
+   "source": "written for this study"
   },
   "combinatorics": {
-   "kind": "math",
-   "text": "C(n, k), read \"n choose k\", counts the ways to pick k things out of n when the order does not matter. For k = 2 it is C(n, 2) = n × (n − 1) / 2.",
-   "example": "C(4, 2) = 4 × 3 / 2 = 6: from A, B, C, D the pairs are AB, AC, AD, BC, BD, CD",
-   "steps": [
-    "pick the first: 4 choices; pick the second: 3 choices, so 4 × 3 = 12 ordered picks",
-    "AB and BA are the same pair, so every pair was counted twice",
-    "12 / 2 = 6 pairs"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "Wikipedia: Combination",
-      "url": "https://en.wikipedia.org/wiki/Combination"
-     }
-    ],
-    "zh": [
-     {
-      "title": "OI Wiki《排列组合》·「组合数」",
-      "url": "https://oi-wiki.org/math/combinatorics/combination/#:~:text=%E7%BB%84%E5%90%88%E6%95%B0"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "How many different pairs can you make from 5 people?",
-    "options": [
-     {
-      "label": "A",
-      "text": "10"
-     },
-     {
-      "label": "B",
-      "text": "25"
-     },
-     {
-      "label": "C",
-      "text": "20"
-     }
-    ],
-    "answer": "A",
-    "question_zh": "5 个人能组成多少个不同的两人组？"
-   },
-   "text_zh": "C(n, k) 读作\"n 选 k\"，表示从 n 个东西里选出 k 个（不计顺序）有多少种选法。k = 2 时，C(n, 2) = n × (n − 1) / 2。",
-   "example_zh": "C(4, 2) = 4 × 3 / 2 = 6：从 A、B、C、D 中选两个，有 AB、AC、AD、BC、BD、CD",
-   "steps_zh": [
-    "先选第一个：4 种；再选第二个：3 种，按顺序一共 4 × 3 = 12 种",
-    "AB 和 BA 是同一对，所以每一对被算了两次",
-    "12 / 2 = 6 对"
-   ]
+   "text": "Combinatorics is the mathematics of counting arrangements and selections. A key tool is 'n choose k', the number of ways to pick k things out of n when order does not matter, which equals n x (n-1) / 2 for k = 2.",
+   "source": "written for this study"
   },
-  "counting": {
-   "kind": "math",
-   "text": "Count carefully what you are counting. If each of n people does something with each of the other n − 1, that is n × (n − 1) when counted from every person. When the thing involves two people (a handshake), each one is seen from both sides, so it was counted twice.",
-   "example": "3 people A, B, C: each shakes 2 hands, so 3 × 2 = 6 counted, but the handshakes are only AB, AC, BC = 3 = 6 / 2",
-   "steps": [
-    "from A: AB, AC",
-    "from B: BA, BC",
-    "from C: CA, CB",
-    "AB = BA, AC = CA, BC = CB: each handshake appears twice"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "Wikipedia: Handshaking lemma",
-      "url": "https://en.wikipedia.org/wiki/Handshaking_lemma"
-     }
-    ],
-    "zh": [
-     {
-      "title": "OI Wiki《排列组合》·「乘法原理」",
-      "url": "https://oi-wiki.org/math/combinatorics/combination/#:~:text=%E4%B9%98%E6%B3%95%E5%8E%9F%E7%90%86"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "4 people all shake hands with each other. Counting from each person gives 4 × 3 = 12. How many handshakes are there?",
-    "options": [
-     {
-      "label": "A",
-      "text": "6"
-     },
-     {
-      "label": "B",
-      "text": "12"
-     },
-     {
-      "label": "C",
-      "text": "4"
-     }
-    ],
-    "answer": "A",
-    "question_zh": "4 个人两两握手。从每个人数，得到 4 × 3 = 12。实际一共有几次握手？"
-   },
-   "text_zh": "数数时要想清楚数的是什么。n 个人里每个人都和另外 n − 1 个人做一件事，从每个人那里数，一共是 n × (n − 1)。如果这件事涉及两个人（比如握手），它从两边各被数了一次，也就是被算了两次。",
-   "example_zh": "3 个人 A、B、C：每人握 2 次手，数出来是 3 × 2 = 6，但实际的握手只有 AB、AC、BC 共 3 次 = 6 / 2",
-   "steps_zh": [
-    "从 A 数：AB、AC",
-    "从 B 数：BA、BC",
-    "从 C 数：CA、CB",
-    "AB = BA、AC = CA、BC = CB：每次握手都出现了两次"
-   ]
+  "generating_functions": {
+   "text": "A generating function packs a whole sequence of numbers into the coefficients of one polynomial or power series, for example (1 + x)^n. Expanding the expression and reading off a coefficient answers a counting question.",
+   "source": "written for this study"
   },
-  "calculus_integration": {
-   "kind": "math",
-   "text": "The derivative of a function tells how fast it changes: the slope of its graph. On a curve shaped like a hill the slope is 0 exactly at the top, so to find the largest value you set the derivative to 0. Rules used here: the derivative of x² is 2x and of 20x is 20, and a sum of terms can be differentiated term by term (the derivative of 1 + x + x² + x³ + ... is 1 + 2x + 3x² + ...).",
-   "example": "A(x) = 20x − x²  →  A′(x) = 20 − 2x  →  A′(x) = 0 at x = 10: the top of the hill",
-   "steps": [
-    "at x = 9 the slope is 20 − 18 = 2 > 0: still going up",
-    "at x = 10 the slope is 0: the top",
-    "at x = 11 the slope is 20 − 22 = −2 < 0: going down",
-    "so x = 10 gives the largest value, A(10) = 100"
-   ],
-   "links": {
-    "en": [
-     {
-      "title": "Wikipedia: Derivative",
-      "url": "https://en.wikipedia.org/wiki/Derivative"
-     }
-    ],
-    "zh": [
-     {
-      "title": "维基百科：导数",
-      "url": "https://zh.wikipedia.org/wiki/导数"
-     }
-    ]
-   },
-   "source": "written for this study",
-   "check": {
-    "question": "For f(x) = 6x − x², at which x is the slope (derivative) 0?",
-    "options": [
-     {
-      "label": "A",
-      "text": "0"
-     },
-     {
-      "label": "B",
-      "text": "3"
-     },
-     {
-      "label": "C",
-      "text": "6"
-     }
-    ],
-    "answer": "B",
-    "question_zh": "对 f(x) = 6x − x²，x 取多少时斜率（导数）为 0？"
-   },
-   "text_zh": "函数的导数表示它变化得多快，也就是图像的斜率。像小山一样的曲线，在山顶处斜率正好是 0，所以要找最大值，就令导数等于 0。这里用到的规则：x² 的导数是 2x，20x 的导数是 20；一串相加的项可以逐项求导（1 + x + x² + x³ + … 的导数是 1 + 2x + 3x² + …）。",
-   "example_zh": "A(x) = 20x − x²  →  A′(x) = 20 − 2x  →  x = 10 时 A′(x) = 0：山顶",
-   "steps_zh": [
-    "x = 9 时斜率是 20 − 18 = 2 > 0：还在往上走",
-    "x = 10 时斜率是 0：山顶",
-    "x = 11 时斜率是 20 − 22 = −2 < 0：在往下走",
-    "所以 x = 10 时最大，A(10) = 100"
-   ]
+  "algebraic_manipulation": {
+   "text": "Algebraic manipulation means rewriting an equation step by step, for example subtracting the same expression from both sides, until the unknown stands alone.",
+   "source": "written for this study"
+  },
+  "sequences_series": {
+   "text": "A sequence is an ordered list of numbers; a series is what you get when you add them up. Many series have a short formula for their sum.",
+   "source": "written for this study"
   }
  },
- "design": {
-  "easy": {
-   "code": [
-    "N1_count_pass",
-    "N2_cheap_prices"
-   ],
-   "math": [
-    "ME1_arith",
-    "ME2_hand"
-   ]
-  },
-  "hard": {
-   "code": [
-    "H3_word_count",
-    "H4_pair_sum"
-   ],
-   "math": [
-    "MH1_fence",
-    "MH2_series"
-   ]
-  }
- },
- "expert_swap": {
-  "H3_word_count": "H1_climb",
-  "H4_pair_sum": "H2_grid"
- },
- "concept_names": {
-  "calculus_integration": [
-   "derivatives and calculus",
-   "导数与微积分"
+ "pairs": [
+  [
+   "N1_count_pass",
+   "M3_geom"
   ],
-  "hashing": [
-   "sets and hashing",
-   "集合与哈希"
-  ],
-  "sequences_series": [
-   "arithmetic series",
-   "等差数列求和"
+  [
+   "N2_cheap_prices",
+   "M5_handshakes"
   ]
- }
+ ],
+ "expert_swap": {
+  "N2_cheap_prices": "H1_climb"
+ },
+ "warmup_note": "version 6: every math warm-up item matches an idea used by a way of solving the math tasks (W07, W09, W10, W11 of version 3 replaced by W15, W16, W17); W18 (dictionaries, for the stairs task) added for experienced participants"
 }

@@ -1,9 +1,7 @@
 """KBA user study - web app (run:  streamlit run user_study/app.py  from the code/ folder).
 
 Flow: sign-in (or researcher setup) -> consent -> background -> warm-up
--> 8 tasks (version 4: per assistant, an easy and a hard task in programming and in math) -> re-test -> final questions.
-Version 4: no free text; a nickname (stored apart from the answers) unless COLLECT_NICKNAME = 0; the explanations under a solution are folded and opening
-them is logged; KBA's "teach me first" option also works for math.
+-> 4 tasks (2 per assistant: one programming, one math) -> final questions.
 Each task: the assistant delivers a solution (condition A or K), the participant rates understanding, then,
 with the assistant's text hidden, answers questions (code, version 2: two "what does it return" questions
 and one multiple-choice question; math: two new problems). Everything is logged to user_study/data/P###.jsonl
@@ -44,8 +42,8 @@ def C_prompt(tid):
 
 
 def C_solution(tid, pid):
-    p = S.ITEMS["tasks"][tid]["paths"][pid]
-    return (p.get("solution_zh") or i18n.SOLUTION_ZH.get((tid, pid), p["solution"])) if zh() else p["solution"]
+    en = S.ITEMS["tasks"][tid]["paths"][pid]["solution"]
+    return i18n.SOLUTION_ZH.get((tid, pid), en) if zh() else en
 
 
 def C_concept(cid, d=None):
@@ -54,8 +52,7 @@ def C_concept(cid, d=None):
 
 RESUME_KEYS = ["step", "lang", "pnum", "via_link", "show_number", "assign", "task_queue", "task_i", "recaps",
                "profile", "years", "ratings", "cur", "plan", "checks", "check_i", "check_results", "shown_path",
-               "switched", "switch_k", "t_warm", "t_assist", "t_tests", "nick", "pilot",
-               "math_level", "tier", "warm_graded", "opened", "open_now", "retest_items", "t_retest"]
+               "switched", "switch_k", "t_warm", "t_assist", "t_tests", "nick", "pilot"]
 
 
 def persist():
@@ -226,50 +223,13 @@ def show_primer(cid):
     if ex:
         ex = i18n.EXAMPLE_ZH.get(cid, ex) if zh() else ex
         st.caption(T("example"))
-        if pr.get("kind") == "math":
-            st.markdown(ex)
-        else:
-            st.code(ex, language="python")
+        st.code(ex, language="python")
         steps = i18n.STEPS_ZH.get(cid) if zh() else pr.get("steps")
         if steps:
             st.markdown(T("step_by_step") + "\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(steps, 1)))
         links = [f"[{l['title']}]({l['url']})" for l in pr.get("links", {}).get(ss.get("lang", "en"), [])]
-        if pr.get("kind") != "math":
-            links.append(f"[{T('tutor')}]({tutor_url(ex)})")
-        if links:
-            st.caption(T("more_help") + " · ".join(links))
-
-
-def close_open_explanations():
-    now = time.time()
-    for cid, t0 in list(ss.get("open_now", {}).items()):
-        ss.opened[cid] = round(ss.opened.get(cid, 0.0) + now - t0, 1)
-    ss.open_now = {}
-
-
-def explain_library(cur, concepts):
-    """Version 4: the explanations of the ideas a solution uses, folded; the participant opens the ones they want.
-    Opening and closing are logged with times (both assistants offer the same explanations for the same solution)."""
-    if not concepts:
-        return
-    st.markdown(T("lib_head"))
-    for cid in concepts:
-        is_open = cid in ss.get("open_now", {})
-        name = C_concept(cid, cur["domain"])
-        if st.button(T("hide_expl" if is_open else "open_expl", name=name), key=f"lib_{ss.task_i}_{cid}"):
-            now = time.time()
-            if is_open:
-                t0 = ss.open_now.pop(cid)
-                ss.opened[cid] = round(ss.opened.get(cid, 0.0) + now - t0, 1)
-                L("explain_close", task=cur["task"], concept=cid, seconds=round(now - t0, 1))
-            else:
-                ss.open_now[cid] = now
-                ss.opened.setdefault(cid, 0.0)
-                L("explain_open", task=cur["task"], concept=cid, since_start=round(now - ss.t_assist, 1))
-            rerun_saved()
-        if is_open:
-            with st.container(border=True):
-                show_primer(cid)
+        links.append(f"[{T('tutor')}]({tutor_url(ex)})")
+        st.caption(T("more_help") + " · ".join(links))
 
 
 # ------------------------------------------------------------------ 0. researcher setup
@@ -308,6 +268,8 @@ if ss.step == "setup":
         state = S.load_state(pnum)
         if state and state.get("step") == "done":
             st.success(T("already_done")); st.stop()
+        if state and not S.state_compatible(state):
+            st.warning(T("old_version")); st.stop()
         if state:
             resume_or_init(pnum, q_lang, "link")
         if pnum in S.used_ids():
@@ -317,7 +279,7 @@ if ss.step == "setup":
     if S.REMOTE:
         # one shared address: participants sign in with a nickname and the access code, and get the next number
         st.title("Welcome / 欢迎")
-        offer = ss.get("resume_offer") if S.COLLECT_NICKNAME else None
+        offer = ss.get("resume_offer")
         if offer:                                   # same nickname started before: continue or start anew
             ss.lang = offer["lang_now"]
             mins = max(1, int((time.time() - offer["t"]) / 60))
@@ -334,23 +296,17 @@ if ss.step == "setup":
             st.stop()
         with st.form("signin"):
             lang_label = st.radio("Language / 语言", list(i18n.LANGS.values()), horizontal=True)
-            if S.COLLECT_NICKNAME:
-                nick_in = st.text_input("Nickname (please do not use your real name) / 昵称（请不要填写真实姓名）",
-                                        value=ss.get("nick_typed", ""))
-                st.caption(i18n.UI["en"]["nickname_help"] + "  \n" + i18n.UI["zh"]["nickname_help"])
-            else:
-                nick_in = None
-                st.caption(i18n.UI["en"]["signin_body"] + "  \n" + i18n.UI["zh"]["signin_body"])
+            nick = st.text_input("Nickname (please do not use your real name) / 昵称（请不要填写真实姓名）",
+                                 value=ss.get("nick_typed", ""))
+            st.caption(i18n.UI["en"]["nickname_help"] + "  \n" + i18n.UI["zh"]["nickname_help"])
             code = st.text_input("Access code / 访问码", value=ss.get("code_typed", ""))
             ok = st.form_submit_button("Start / 开始")
         if ok or ss.get("force_new"):
             if ok:
                 ss.lang = {v: k for k, v in i18n.LANGS.items()}[lang_label]
-                ss.code_typed = (code or "").strip()
-                ss.nick_typed = (nick_in or "").strip()
-            code = ss.get("code_typed", "")
-            nick = ss.get("nick_typed", "") if S.COLLECT_NICKNAME else None
-            if S.COLLECT_NICKNAME and (not nick or len(nick) > 30):
+                ss.nick_typed, ss.code_typed = (nick or "").strip(), (code or "").strip()
+            nick, code = ss.get("nick_typed", ""), ss.get("code_typed", "")
+            if not nick or len(nick) > 30:
                 st.error(T("need_nick")); st.stop()
             if code.upper() != S.access_code():
                 st.error(T("bad_code")); st.stop()
@@ -360,18 +316,17 @@ if ss.step == "setup":
                          "目前无法保存答题数据，请联系研究者。\n\n" + msg)
                 st.stop()
             pilot = qp.get("pilot") == "1"
-            if not ss.get("force_new") and nick:
+            if not ss.get("force_new"):
                 rec = S.resume_lookup(nick)
                 if rec and not rec.get("finished") and time.time() - rec.get("t", 0) < 48 * 3600 \
-                        and (int(rec["pnum"]) >= 900) == pilot:
+                        and (int(rec["pnum"]) >= 900) == pilot and S.state_compatible(S.load_state(int(rec["pnum"]))):
                     ss.resume_offer = {**rec, "nick": nick, "pilot": pilot, "lang_now": ss.lang}
                     st.rerun()
             ss.force_new = False
             with st.spinner("..."):
                 pnum = S.allocate_id(900, 999) if pilot else S.allocate_id(1, 900)
-                if nick:
-                    S.resume_save(nick, pnum, ss.lang)
-                    S.save_nickname(pnum, nick)
+                S.resume_save(nick, pnum, ss.lang)
+                S.save_nickname(pnum, nick)
             init_session(pnum, ss.lang, "signin", nick, pilot)
         st.stop()
     st.title("Researcher setup / 研究者设置")
@@ -398,7 +353,7 @@ elif ss.step == "consent":
     st.markdown(T("consent_body"))
     if ss.get("show_number"):
         st.success(T("your_number", p=ss.pnum))
-        st.caption(T("nick_note") if ss.get("nick") else T("keep_link"))
+        st.caption(T("nick_note"))
     if ss.get("via_link"):
         st.markdown(T("remote_note"))
         st.caption(T("reload_note"))
@@ -416,19 +371,17 @@ elif ss.step == "consent":
 elif ss.step == "background":
     st.title(T("bg_title"))
     with st.form("bg"):
+        profile = st.text_area(T("bg_profile"))
         years_local = st.selectbox(T("bg_years"), T("years"))
-        math_local = st.selectbox(T("bg_math"), T("math_levels"))
         st.markdown(T("bg_rate"))
         ratings = {cid: st.radio(i18n.SELF_RATED_ZH.get(cid, label) if zh() else label, LIKERT5, index=2,
                                  horizontal=True, key=f"r_{cid}") for label, cid, _ in S.SELF_RATED}
         ok = st.form_submit_button(T("continue"))
     if ok:
         years = i18n.UI["en"]["years"][T("years").index(years_local)]
-        math_level = S.MATH_LEVELS[T("math_levels").index(math_local)]
-        profile = S.structured_profile(years, ratings, math_level)       # no free text (version 4)
-        ss.profile, ss.years, ss.ratings, ss.math_level, ss.tier = profile, years, ratings, math_level, S.tier_of(years)
-        L("background", profile=profile, years=years, math_level=math_level, tier=ss.tier, ratings=ratings)
-        if S.is_expert(years):                 # version 4: the dynamic-programming tier (1 year of Python or more)
+        ss.profile, ss.years, ss.ratings = profile, years, ratings
+        L("background", profile=profile, years=years, ratings=ratings)
+        if S.is_expert(years):                 # version 3: the harder programming task for experienced programmers
             ss.task_queue = S.expert_queue(ss.task_queue)
             for blk in ss.assign["blocks"]:
                 blk["tasks"] = [S.ITEMS.get("expert_swap", {}).get(t, t) for t in blk["tasks"]]
@@ -455,10 +408,11 @@ elif ss.step == "warmup":
         ok = st.form_submit_button(T("continue"))
     if ok:
         ans = {i: ("" if dk[i] else a) for i, a in ans.items()}
-        ukm, used = S.build_ukm(ss.profile, ss.ratings, ans, expert=S.is_expert(ss.get("years", "")))
-        ss.ukm, ss.warm_graded = ukm, used
+        ukm, used = S.build_ukm(ss.profile, ss.ratings, ans, expert=S.is_expert(ss.get("years", "")),
+                                years=ss.get("years", "") if S.VERSION >= 6 else None)
+        ss.ukm = ukm
         ss.focus_prev = read_focus(fraw) if read_focus(fraw)["away_n"] is not None else {"away_n": 0, "away_s": 0.0}
-        L("warmup", answers=ans, dont_know=[i for i, v in dk.items() if v], graded=used, seconds=round(time.time() - ss.t_warm, 1), ukm=S.snapshot(ukm),
+        L("warmup", answers=ans, dont_know=[i for i, v in dk.items() if v], graded=used, structured_profile=S.structured_profile(ss.get("years", ""), ss.ratings) if S.VERSION >= 6 else None, seconds=round(time.time() - ss.t_warm, 1), ukm=S.snapshot(ukm),
           focus=read_focus(fraw))
         go("howto")
 
@@ -487,7 +441,7 @@ elif ss.step == "switch":
 # ------------------------------------------------------------------ 4. tasks
 elif ss.step == "task_intro":
     if ss.task_i >= len(ss.task_queue):
-        go("retest" if S.ITEMS.get("retest") else "final")
+        go("final")
     b, cond, tid = ss.task_queue[ss.task_i]
     k_now = 1 if ss.assign["names"][cond].endswith("1") else 2
     if k_now == 2 and ss.get("switched") != 2:
@@ -499,7 +453,6 @@ elif ss.step == "task_intro":
     ss.plan = S.plan_delivery(cond, tid, ss.ukm)
     ss.checks = [S.make_check(c, ss.pnum, dom, ss.lang) for c in ss.plan["scaffold"]]
     ss.check_i, ss.check_results, ss.shown_path = 0, [], ss.plan["path"]
-    ss.opened, ss.open_now = {}, {}
     ss.t_assist = time.time()
     L("task_start", **ss.cur, plan=ss.plan)
     go("assist")
@@ -568,7 +521,7 @@ elif ss.step == "assist":
     if plan["condition"] == "K" and plan["action"] == "ESCALATE" and "escalate_choice" not in ss.cur:
         names = "、".join(C_concept(c, cur["domain"]) for c in plan["flag"]) if zh() else \
             ", ".join(C_concept(c, cur["domain"]) for c in plan["flag"])
-        if cur["domain"] == "code" or S.VERSION >= 4:   # the participant can ask to be taught first (math too from v4)
+        if cur["domain"] == "code":              # version 2: the participant can ask to be taught first
             st.warning(T("esc_teach", names=names))
             opts = ["teach", "best", "simple"] if plan["alt_path"] else ["teach", "only"]
         elif plan["alt_path"]:
@@ -601,14 +554,10 @@ elif ss.step == "assist":
 
     if plan["condition"] == "K" and plan["action"] == "SUBSTITUTE":
         st.markdown(T("sub_intro"))
-    elif plan["condition"] == "K" and plan["action"] == "ALLOW" and S.VERSION >= 4:
-        st.markdown(T("k_allow"))
     else:
         st.markdown(T("sol_intro"))
     show_solution(cur["domain"], cur["task"], ss.shown_path)
-    if S.VERSION >= 4:
-        explain_library(cur, S.library(cur["task"], ss.shown_path))
-    elif plan["condition"] == "A":
+    if plan["condition"] == "A":
         st.markdown(T("expl_head"))
         for c in plan["explain"]:
             show_primer(c)
@@ -622,12 +571,9 @@ elif ss.step == "assist":
     if ok and not rating:
         st.warning(T("need_rating"))
     if ok and rating:
-        close_open_explanations()
         ss.cur.update(self_rating=rating, t_assistant_s=round(time.time() - ss.t_assist, 1))
         L("assist_done", task=cur["task"], shown_path=ss.shown_path, self_rating=rating, seconds=ss.cur["t_assistant_s"])
         ss.recaps[cur["k"]].append({"task": cur["task"], "domain": cur["domain"], "action": plan["action"],
-                                    "condition": plan["condition"], "taught": list(plan["scaffold"]),
-                                    "offered": S.library(cur["task"], ss.shown_path), "opened": sorted(ss.get("opened", {})),
                                     "path": ss.shown_path, "explain": list(plan["explain"]) + list(plan["scaffold"]),
                                     "checks": list(ss.check_results), "escalate_choice": cur.get("escalate_choice")})
         ss.t_tests = time.time()
@@ -644,10 +590,9 @@ elif ss.step == "tests":
         st.markdown(T("code_own"))
     else:
         st.markdown(T("math_own"))
-    shown_q = path["questions"][:task.get("n_show") or len(path["questions"])]
     with st.form(f"tests_{ss.task_i}"):
         qa = []
-        for k, q in enumerate(shown_q):
+        for k, q in enumerate(path["questions"]):
             qa.append(st.text_input(f"Q{k + 1}. {C_question(q['question'])}", key=f"q_{ss.task_i}_{k}"))
         mc_pick = None
         if path.get("mc"):
@@ -660,7 +605,7 @@ elif ss.step == "tests":
     if ok and path.get("mc") and not mc_pick:
         st.warning(T("need_mc"))
     elif ok:
-        corr = [S.grade(a, q["answer"]) for a, q in zip(qa, shown_q)]
+        corr = [S.grade(a, q["answer"]) for a, q in zip(qa, path["questions"])]
         mc_ok = (mc_pick == path["mc"]["answer"]) if mc_pick else None
         items = corr + ([mc_ok] if mc_ok is not None else [])
         tot = read_focus(fraw)
@@ -675,61 +620,18 @@ elif ss.step == "tests":
                "n_scaffold": len(ss.checks),
                "check_pass": (sum(r["pass"] for r in ss.check_results) / len(ss.check_results)) if ss.check_results else "",
                "escalate_choice": cur.get("escalate_choice") or "",
-               "self_rating": cur.get("self_rating"), "q1_correct": int(corr[0]),
-               "q2_correct": int(corr[1]) if len(corr) > 1 else "",
+               "self_rating": cur.get("self_rating"), "q1_correct": int(corr[0]), "q2_correct": int(corr[1]),
                "mc_correct": "" if mc_ok is None else int(mc_ok),
                "q_score": round(sum(items) / len(items), 4),
                "t_assistant_s": cur.get("t_assistant_s"), "t_tests_s": round(time.time() - ss.t_tests, 1),
-               "away_n": foc["away_n"], "away_s": foc["away_s"], "via_link": int(bool(ss.get("via_link"))),
-               "difficulty": task.get("difficulty", ""), "tier": ss.get("tier", ""),
-               "n_offered": len(S.library(cur["task"], ss.shown_path)) if S.VERSION >= 4 else "",
-               "n_opened": len(ss.get("opened", {})) if S.VERSION >= 4 else "",
-               "opened": ";".join(sorted(ss.get("opened", {}))),
-               "t_open_s": round(sum(ss.get("opened", {}).values()), 1) if S.VERSION >= 4 else ""}
+               "away_n": foc["away_n"], "away_s": foc["away_s"], "via_link": int(bool(ss.get("via_link")))}
         S.save_task_row(row)
         L("tests", task=cur["task"], answers=qa, correct=corr, mc_pick=mc_pick, mc_correct=mc_ok, focus=foc, focus_total=tot,
           seconds=row["t_tests_s"], escalate_choice=cur.get("escalate_choice"))
         ss.task_i += 1
         go("task_intro")
 
-# ------------------------------------------------------------------ 5. re-test (version 4)
-elif ss.step == "retest":
-    if ss.get("retest_items") is None:
-        taught, shown = {"A": [], "K": []}, {"A": [], "K": []}
-        for recs in ss.recaps.values():
-            for r in recs:
-                c = r.get("condition", "A")
-                taught[c] += r.get("taught", [])
-                shown[c] += r.get("offered", [])
-        ss.retest_items = S.retest_items(ss.get("warm_graded", []), taught, shown)
-        ss.t_retest = time.time()
-        L("retest_plan", items=[w["id"] for w in ss.retest_items], concepts=[w["concept"] for w in ss.retest_items],
-          taught=taught, offered=shown)
-        if not ss.retest_items:
-            go("final")
-        rerun_saved()
-    st.title(T("retest_title"))
-    st.markdown(T("retest_intro"))
-    with st.form("retest"):
-        ans, dk = {}, {}
-        for k, w in enumerate(ss.retest_items):
-            if w["domain"] == "code":
-                st.markdown(f"**{k + 1}.** {T('warm_code_q')}")
-                st.code(w["code"], language="python")
-                ans[w["id"]] = st.text_input(T("printed"), key=f"rt_{w['id']}")
-            else:
-                st.markdown(f"**{k + 1}.** {C_question(w['question'])}")
-                ans[w["id"]] = st.text_input(T("your_answer"), key=f"rt_{w['id']}")
-            dk[w["id"]] = st.checkbox(T("dont_know"), key=f"rtdk_{w['id']}")
-        ok = st.form_submit_button(T("continue"))
-    if ok:
-        ans = {i: ("" if dk[i] else a) for i, a in ans.items()}
-        graded = [{"id": w["id"], "concept": w["concept"], "correct": S.grade(ans[w["id"]], w["answer"])} for w in ss.retest_items]
-        L("retest", answers=ans, dont_know=[i for i, v in dk.items() if v], graded=graded,
-          seconds=round(time.time() - ss.t_retest, 1))
-        go("final")
-
-# ------------------------------------------------------------------ 6. final questions
+# ------------------------------------------------------------------ 5. final questions
 elif ss.step == "final":
     st.title(T("final_title"))
     shown = {1: T("assistant", k=1), 2: T("assistant", k=2)}
@@ -756,8 +658,7 @@ elif ss.step == "final":
         pref_labels = {"Assistant 1": shown[1], "Assistant 2": shown[2], "No preference": T("no_pref")}
         pref_back = {v: k for k, v in pref_labels.items()}
         out["prefer"] = pref_back.get(st.radio(T("q_prefer"), list(pref_labels.values()), index=None))
-        if S.VERSION < 4:                    # version 4: no free text (anonymous study)
-            out["why"] = st.text_area(T("q_why"))
+        out["why"] = st.text_area(T("q_why"))
         other_back = {T("no"): "No", T("yes"): "Yes"}
         out["other_ai"] = other_back.get(st.radio(T("q_other"), list(other_back), index=None))
         fraw = focus_field("final")

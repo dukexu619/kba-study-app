@@ -178,63 +178,18 @@ def _domain(prefix):
 
 
 DOM = {"code": _domain("code"), "math": _domain("math")}
-
-
-def _register_zh(items):
-    """Version 4 keeps the Chinese texts of new content in study_items.json; put them where the UI looks for them."""
-    Q = i18n.QUESTION_ZH
-    for t in items.get("tasks", {}).values():
-        for p in t["paths"].values():
-            for q in p.get("questions", []):
-                if q.get("question_zh"):
-                    Q[q["question"]] = q["question_zh"]
-            mc = p.get("mc") or {}
-            if mc.get("question_zh"):
-                Q[mc["question"]] = mc["question_zh"]
-                for o in mc["options"]:
-                    Q[o["text"]] = o.get("text_zh", o["text"])
-    for tid, t in items.get("tasks", {}).items():
-        if t.get("prompt_zh"):
-            i18n.TASK_PROMPT_ZH[tid] = t["prompt_zh"]
-    for w in items.get("warmup", []) + items.get("retest", []):
-        if w.get("question_zh"):
-            Q[w["question"]] = w["question_zh"]
-    for cid, pr in items.get("primers", {}).items():
-        if pr.get("text_zh"):
-            i18n.PRIMER_ZH[cid] = pr["text_zh"]
-        if pr.get("example_zh"):
-            i18n.EXAMPLE_ZH[cid] = pr["example_zh"]
-        if pr.get("steps_zh"):
-            i18n.STEPS_ZH[cid] = pr["steps_zh"]
-        if pr.get("steps_extra_zh") and cid in i18n.STEPS_ZH and pr["steps_extra_zh"] not in i18n.STEPS_ZH[cid]:
-            i18n.STEPS_ZH[cid] = list(i18n.STEPS_ZH[cid]) + [pr["steps_extra_zh"]]
-        chk = pr.get("check") or {}
-        if chk.get("question_zh"):
-            Q[chk["question"]] = chk["question_zh"]
-    for cid, (en, zh) in items.get("concept_names", {}).items():
-        i18n.CONCEPT_ZH[cid] = zh
-
-
-_register_zh(ITEMS)
-NAME_EN = {cid: en for cid, (en, zh) in ITEMS.get("concept_names", {}).items()}
 CS = DOM["code"]["cs"]          # kept for backwards compatibility
 
 # background self-ratings: (label shown, key, domain). Some keys stand for a group of concepts (GROUPS).
 SELF_RATED = [("Python basics (variables, if/else, for loops, lists)", "basics", "code"),
               ("Python list comprehensions, e.g. [x for x in a if x > 0]", "comprehension", "code"),
-              ("Python dictionaries and sets (dict, set)", "dict_set", "code"),
               ("Recursion and dynamic programming (e.g. counting the ways to climb stairs)", "dp", "code"),
-              ("School algebra (solving equations, rewriting expressions such as completing the square)", "math_algebra", "math"),
+              ("School algebra (solving equations, fractions)", "math_basics", "math"),
               ("Counting and combinations ('n choose k')", "math_counting", "math"),
               ("Sums of sequences (arithmetic and geometric series)", "math_series", "math"),
-              ("Derivatives and calculus", "math_calculus", "math"),
-              ("University math beyond calculus (linear algebra, real or complex analysis, generating functions)", "math_more", "math")]
+              ("Advanced math (complex numbers/analysis, generating functions, calculus)", "math_advanced", "math")]
 GROUPS = {"basics": ["variables", "conditionals", "iteration", "list_basics"],
           "dp": ["recursion", "memoization", "dynamic_programming"],
-          "dict_set": ["dict", "hashing"],
-          "math_algebra": ["arithmetic", "basic_algebra", "fractions", "algebraic_manipulation"],
-          "math_calculus": ["calculus_integration"],
-          "math_more": ["linear_algebra_eigen", "real_analysis", "complex_analysis", "generating_functions", "bernoulli_numbers"],
           "math_basics": ["arithmetic", "basic_algebra", "fractions"],
           "math_counting": ["counting", "combinatorics"],
           "math_series": ["sequences_series", "geometric_series"],
@@ -251,8 +206,6 @@ def domain_of_task(tid: str) -> str:
 def concept_name(cid: str, domain: str = None, lang: str = "en") -> str:
     if lang == "zh" and cid in i18n.CONCEPT_ZH:
         return i18n.CONCEPT_ZH[cid]
-    if lang != "zh" and cid in NAME_EN:
-        return NAME_EN[cid]
     for d in ([domain] if domain else ["code", "math"]):
         if cid in DOM[d]["cs"].concepts:
             return DOM[d]["cs"].concepts[cid].name
@@ -261,29 +214,8 @@ def concept_name(cid: str, domain: str = None, lang: str = "en") -> str:
 
 # ------------------------------------------------------------------ assignment
 def assignment(pnum: int) -> Dict:
-    """Version 4: 8 cells, cycled by participant number: which assistant comes first x which easy twin goes with the
-    first assistant x which hard twin goes with it (the same choice for programming and math). Each block holds, in
-    order, an easy programming task, an easy math task, a hard programming task and a hard math task. The hard
-    programming tasks are those of the novice tier; experienced participants are switched to the dp tier after the
-    background questions (expert_queue)."""
-    if "design" not in ITEMS:
-        return _assignment_v3(pnum)
-    c = (pnum - 1) % 8
-    order = ["A", "K"] if c % 2 == 0 else ["K", "A"]
-    flip_easy, flip_hard = (c // 2) % 2, (c // 4) % 2
-    D = ITEMS["design"]
-    tasks = [[], []]
-    for level, flip in (("easy", flip_easy), ("hard", flip_hard)):
-        for dom in ("code", "math"):
-            a, b = D[level][dom]
-            tasks[0].append(b if flip else a)
-            tasks[1].append(a if flip else b)
-    blocks = [{"condition": order[0], "tasks": tasks[0]}, {"condition": order[1], "tasks": tasks[1]}]
-    names = {order[0]: "Assistant 1", order[1]: "Assistant 2"}
-    return {"pnum": pnum, "cell": c, "blocks": blocks, "names": names}
-
-
-def _assignment_v3(pnum: int) -> Dict:
+    """Counterbalancing over 4 cells: which condition comes first x which task pair goes with it.
+    Each pair holds one programming and one math task."""
     order = ["A", "K"] if pnum % 2 == 1 else ["K", "A"]
     pairs = ITEMS["pairs"] if (pnum // 2) % 2 == 0 else ITEMS["pairs"][::-1]
     blocks = [{"condition": order[0], "tasks": pairs[0]}, {"condition": order[1], "tasks": pairs[1]}]
@@ -323,22 +255,16 @@ def _targets(key: str, domain: str) -> List[str]:
     return [c for c in cids if c in DOM[domain]["cs"].concepts]
 
 
-EXPERT_YEARS = ("1-3 years", "more than 3 years") if ITEMS.get("version", 1) >= 4 else ("more than 3 years",)
+EXPERT_YEARS = ("1-3 years", "more than 3 years")      # version 6: from 1 year of Python (version 3: more than 3 years)
 
 
 def is_expert(years: str) -> bool:
-    """Version 4: participants with 1 year of Python or more get the dynamic-programming tier of hard tasks
-    (version 3: more than 3 years, one hard task)."""
+    """Participants with 1 year of Python or more get the harder programming task (version 6; version 3: more than 3 years)."""
     return years in EXPERT_YEARS
 
 
-def tier_of(years: str) -> str:
-    return "dp" if is_expert(years) else "novice"
-
-
 def warmup_items(expert: bool) -> List[Dict]:
-    tier = "dp" if expert else "novice"
-    return [w for w in ITEMS["warmup"] if (w.get("tier") or tier) == tier and (expert or not w.get("expert"))]
+    return [w for w in ITEMS["warmup"] if expert or not w.get("expert")]
 
 
 def expert_queue(queue):
@@ -347,30 +273,16 @@ def expert_queue(queue):
     return [(b, c, swap.get(t, t)) for b, c, t in queue]
 
 
-YEARS_ORDER = ["I have never programmed", "less than 6 months", "6-12 months", "1-3 years", "more than 3 years"]
 YEARS_TIERS = {"6-12 months": ["intro"], "1-3 years": ["intro", "intermediate"],
                "more than 3 years": ["intro", "intermediate", "advanced"]}
 
 
-MATH_LEVELS = ["secondary school only", "some university math (e.g. a calculus course)",
-               "a math-heavy degree (e.g. math, physics, engineering)"]
-MATH_TIERS = {MATH_LEVELS[0]: (["intro"], []), MATH_LEVELS[1]: (["intro", "intermediate"], ["calculus_integration"]),
-              MATH_LEVELS[2]: (["intro", "intermediate", "advanced"], [])}
-
-
-def structured_profile(years: str, ratings: Dict[str, int], math_level: str = "") -> str:
-    """Version 4 (anonymous, no free text): the declared profile that the paper's profile prior reads is written from
-    the structured answers instead. It names the programming concepts of the tiers that the years of Python imply,
-    the math concepts that the level of math studied implies, and the concepts of every self-rated group rated 4 or 5."""
-    names = []
-    tiers = YEARS_TIERS.get(years, [])
-    for cid, c in DOM["code"]["cs"].concepts.items():
-        if c.tier in tiers:
-            names.append(cid.replace("_", " "))
-    mt, extra = MATH_TIERS.get(math_level, ([], []))
-    for cid, c in DOM["math"]["cs"].concepts.items():
-        if c.tier in mt or cid in extra:
-            names.append(cid.replace("_", " "))
+def structured_profile(years: str, ratings: Dict[str, int]) -> str:
+    """Version 6: a short declared profile written from the structured answers and added to the free text. It names
+    the programming concepts of the tiers that the years of Python imply, and the concepts of every self-rated group
+    rated 4 or 5. The paper's profile prior reads it like the free text; scorer and thresholds are unchanged.
+    Without it the free text rarely names concepts, and KBA (version 2-3) never judged anyone to know an idea."""
+    names = [cid.replace("_", " ") for cid, c in DOM["code"]["cs"].concepts.items() if c.tier in YEARS_TIERS.get(years, [])]
     dom_of = {key: d for _, key, d in SELF_RATED}
     for key, r in (ratings or {}).items():
         if key in dom_of and r and r >= 4:
@@ -378,12 +290,14 @@ def structured_profile(years: str, ratings: Dict[str, int], math_level: str = ""
     return ", ".join(dict.fromkeys(names))
 
 
-def build_ukm(profile_text: str, ratings: Dict[str, int], warm_answers: Dict[str, str], expert: bool = False):
-    """One UKM per domain from (i) the declared profile (free text up to version 3, structured_profile from
-    version 4), (ii) self-ratings 1-5, (iii) the warm-up answers."""
+def build_ukm(profile_text: str, ratings: Dict[str, int], warm_answers: Dict[str, str], expert: bool = False,
+              years: str = None):
+    """One UKM per domain from (i) the free-text profile, (ii) self-ratings 1-5, (iii) the warm-up answers."""
     ukms = {}
     # the profile prior matches concept names in the text; add the English name of any Chinese term found
     text = profile_text or ""
+    if years is not None:                      # version 6: add the profile written from the structured answers
+        text = text + " " + structured_profile(years, ratings)
     extra = [cid.replace("_", " ") for cid, zh in i18n.CONCEPT_ZH.items()
              if any(w and w in text for w in [zh.split("（")[0]] + i18n.TERMS_ZH.get(cid, []))]
     text = text + " " + " ".join(extra)
@@ -434,16 +348,12 @@ def plan_delivery(condition: str, tid: str, ukms) -> Dict:
     t = ITEMS["tasks"][tid]; d = t["domain"]; ukm = ukms[d]; sc = DOM[d]["scorer"]
     if condition == "A":
         pid = best_path(tid)
-        return {"condition": "A", "domain": d, "action": "EXPLAIN", "path": pid, "explain": library(tid, pid), "scaffold": [],
+        expl = [c for c in t["paths"][pid]["footprint"] if _tier(c, d) != "intro" and c in ITEMS["primers"]]
+        return {"condition": "A", "domain": d, "action": "EXPLAIN", "path": pid, "explain": expl, "scaffold": [],
                 "flag": [], "alt_path": None, "f": {pid: f_values(ukm, t["paths"][pid]["footprint"], d)}}
     v = DOM[d]["controller"].decide(_task_for_controller(tid), ukm)
     plan = {"condition": "K", "domain": d, "action": v.action, "path": v.chosen_path_id, "explain": [],
-            "scaffold": [c for c in (v.scaffold_concepts or []) if c in ITEMS["primers"]
-                         # version 4: teach the concepts the solution itself uses; their missing prerequisites stay
-                         # available under "review the more basic ideas" (review_concepts), so a fence problem does
-                         # not open with geometric series just because the concept graph lists it before calculus
-                         and (ITEMS.get("version", 1) < 4 or c in t["paths"][v.chosen_path_id]["footprint"])],
-            "scaffold_controller": list(v.scaffold_concepts or []),
+            "scaffold": [c for c in (v.scaffold_concepts or []) if c in ITEMS["primers"]],
             "flag": [], "alt_path": None,
             "f": {pid: f_values(ukm, p["footprint"], d) for pid, p in t["paths"].items()},
             "rationale": {k: v.rationale.get(k) for k in ("why", "hops", "preferred_path") if k in v.rationale}}
@@ -457,44 +367,7 @@ def plan_delivery(condition: str, tid: str, ukms) -> Dict:
         plan["alt_path"] = max(others, key=min_f) if others else None
     if v.action == "SUBSTITUTE":
         plan["alt_path"] = best_path(tid)     # the more advanced method, mentioned to the participant
-    plan["explain"] = library(tid, plan["path"])
     return plan
-
-
-def library(tid: str, pid: str) -> List[str]:
-    """Version 4: explanations offered under a solution, folded until the participant opens one: every concept the
-    solution uses that has an explanation, most basic first. Both assistants offer the same ones for the same solution."""
-    t = ITEMS["tasks"][tid]; d = t["domain"]; depth = DOM[d]["cs"]._depths()
-    fp = [c for c in t["paths"][pid]["footprint"] if c in ITEMS["primers"]]
-    return sorted(fp, key=lambda c: (depth.get(c, 0), fp.index(c)))
-
-
-RETEST_N = 4
-
-
-def retest_items(warm_graded: List[Dict], taught: Dict[str, List[str]], shown: Dict[str, List[str]]) -> List[Dict]:
-    """Version 4: up to RETEST_N items at the end, parallel to warm-up items the participant did not get right, for
-    concepts that came up in the tasks. Concepts taught by KBA and concepts only offered (folded) by the standard
-    assistant are taken in turn, so both kinds are re-tested. taught/shown: {"A": [...], "K": [...]} concepts."""
-    bank = {r["concept"]: r for r in ITEMS.get("retest", [])}
-    wrong = [w["concept"] for w in warm_graded if not w["correct"]]
-
-    def key_of(cid):                       # warm-up keys can stand for a group of concepts
-        for k, members in GROUPS.items():
-            if cid in members and k in bank:
-                return k
-        return cid
-
-    seen_k = [key_of(c) for c in taught.get("K", [])]
-    seen_a = [key_of(c) for c in shown.get("A", []) + shown.get("K", [])]
-    k_side = [c for c in dict.fromkeys(seen_k) if c in wrong and c in bank]
-    a_side = [c for c in dict.fromkeys(seen_a) if c in wrong and c in bank and c not in k_side]
-    out = []
-    while (k_side or a_side) and len(out) < RETEST_N:
-        for side in (k_side, a_side):
-            if side and len(out) < RETEST_N:
-                out.append(side.pop(0))
-    return [bank[c] for c in out]
 
 
 def primer_text(cid: str, lang: str = "en") -> str:
@@ -554,9 +427,7 @@ def teach_chain(tid: str, pid: str, ukms) -> List[str]:
     for c in t["paths"][pid]["footprint"]:
         if sc.score(c, ukm) >= CTRL_CFG.tau_high:
             continue
-        need += [p for p in cs.all_prereqs(c) if p not in known
-                 # version 4: missing prerequisites are taught when they are basic (intro) or used by the solution
-                 and (ITEMS.get("version", 1) < 4 or _tier(p, d) == "intro" or p in t["paths"][pid]["footprint"])] + [c]
+        need += [p for p in cs.all_prereqs(c) if p not in known] + [c]
     depth = cs._depths()
     basic = ["variables", "list_basics", "iteration", "conditionals"]      # teaching order among equally basic ideas
     out = []
@@ -639,11 +510,6 @@ def run_tests(code: str, tests: str, timeout: float = 5.0) -> Dict:
     return {"passed": passed, "total": len(lines)}
 
 
-# Version 4 first dropped the nickname (anonymous design); it is back by default so the researcher can keep track of
-# participants. It is still stored apart from the answers (nicknames/P###.txt). Set COLLECT_NICKNAME = "0" in the
-# app's settings or secrets to run without it.
-COLLECT_NICKNAME = str(_setting("COLLECT_NICKNAME") or "1") == "1"
-
 # ------------------------------------------------------------------ personal links (remote mode)
 REMOTE = str(_setting("KBA_REMOTE") or "") == "1" or CLOUD
 
@@ -680,6 +546,15 @@ def ukm_dump(ukms) -> Dict:
 def ukm_load(data: Dict):
     from kba.ukm import Belief
     return {d: UKM(beliefs={c: Belief(a, b) for c, (a, b) in beliefs.items()}) for d, beliefs in data.items()}
+
+
+def state_compatible(state) -> bool:
+    """A saved session can only continue with the current items if all its tasks still exist (sessions started in
+    versions 4-5, with 8 tasks, cannot continue in version 6)."""
+    if not state:
+        return False
+    queue = state.get("task_queue") or []
+    return all(t[2] in ITEMS["tasks"] for t in queue)
 
 
 def save_state(pnum: int, state: Dict) -> None:
@@ -849,8 +724,7 @@ def log(pnum: int, event: str, **payload) -> None:
 
 TASK_FIELDS = ["version", "pnum", "lang", "block", "condition", "assistant", "domain", "task", "action", "path", "best_path",
                "n_scaffold", "check_pass", "escalate_choice", "self_rating", "q1_correct", "q2_correct", "mc_correct",
-               "q_score", "t_assistant_s", "t_tests_s", "away_n", "away_s", "via_link",
-               "difficulty", "tier", "n_offered", "n_opened", "opened", "t_open_s"]
+               "q_score", "t_assistant_s", "t_tests_s", "away_n", "away_s", "via_link"]
 VERSION = ITEMS.get("version", 1)
 
 
