@@ -343,6 +343,7 @@ SELF_RATED_ZH = {
  "dict_set": "Python 字典和集合（dict、set）",
  "math_algebra": "中学代数（解方程、改写式子，例如配方）",
  "math_calculus": "导数与微积分",
+ "math_more": "微积分之外的大学数学（线性代数、实分析或复分析、生成函数）",
 }
 
 CONCEPT_ZH = {
