@@ -1605,7 +1605,7 @@
    },
    "source": "written for this study",
    "check": {
-    "question": "With memoization, how many times is climb(3) actually worked out when you call climb(6)?",
+    "question": "With the memo version of square above, you call square(4) three times. How many times is n * n actually worked out?",
     "options": [
      {
       "label": "A",
@@ -1620,7 +1620,8 @@
       "text": "Once"
      }
     ],
-    "answer": "C"
+    "answer": "C",
+    "question_zh": "用上面带 memo 的 square，连续调用 square(4) 三次。n * n 实际被计算了几次？"
    }
   },
   "dynamic_programming": {
