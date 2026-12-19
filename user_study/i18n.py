@@ -59,9 +59,10 @@ UI = {
   "review_basics": "Want to review the more basic ideas this builds on first?",
   "skip_teach": "I already know this: skip to the solution",
   "ask_steps": "Show me the derivation step by step",
-  "steps_note": "Step by step:",
+  "steps_note": "Step-by-step derivation:",
   "ask_explain": "Explain the ideas this solution uses",
   "ask_more": "Explain in more detail (with an example, step by step)",
+  "ask_basics": "Review the basic ideas it uses",
   "rv_short": "Showed the solution with a short note on its key idea.",
   "rv_note": "With a short note on its key idea.",
   "ask_advanced": "Also show me the more advanced method (uses {names})",
@@ -154,6 +155,14 @@ UI = {
   "how_formats": ("**How to type answers:** a number like `3`; a list like `[80, 99]` or `80 99` (brackets and commas are optional); "
                   "a fraction like `3/2`. If you do not know, leave it empty."),
   "how_start": "Start the first task",
+  "how_body6": ("There are **4 tasks** (2 Python, 2 math). **Assistant 1** helps with the first two, **Assistant 2** with the last two.\n\n"
+                "**Each task has two steps:**\n"
+                "1. **Read what the assistant gives you**, as if you will use the solution yourself, then rate how well you understood it.\n"
+                "2. **Answer on your own**: the assistant's content is hidden and you answer 3 short questions (for Python tasks you still see the code).\n\n"
+                "**Please note:**\n"
+                "- do it in one go and stay on this page;\n"
+                "- do not use other AI tools, search engines or a calculator, and do not run code;\n"
+                "- answers: a number `3`, a list `80 99`, a fraction `3/2`; if you do not know, leave it empty."),
   "switch_title": "Next: {name}",
   "switch_body": "The next two tasks are done with **{name}**.",
   "review": "Review what {n} did",
@@ -229,6 +238,7 @@ UI = {
   "steps_note": "一步一步推导：",
   "ask_explain": "给我讲讲这个解法用到的思路",
   "ask_more": "给我详细讲讲（附例子，一步一步看）",
+  "ask_basics": "复习一下它用到的基础内容",
   "rv_short": "给出了解答，并简短说明了用到的关键概念。",
   "rv_note": "并简短说明了用到的关键概念。",
   "ask_advanced": "也给我看看更高级的那个方法（用到了 {names}）",
@@ -314,6 +324,14 @@ UI = {
   "how_formats": ("**答案的写法：** 一个数，例如 `3`；列表，例如 `[80, 99]` 或 `80 99`（括号和逗号可写可不写）；"
                   "分数，例如 `3/2`。不会就留空。"),
   "how_start": "开始第一题",
+  "how_body6": ("接下来有 **4 道题**（2 道编程、2 道数学）。前 2 道由**助手 1** 帮你，后 2 道由**助手 2** 帮你。\n\n"
+                "**每道题分两步：**\n"
+                "1. **看助手的内容**：像之后要自己用这个解答一样认真看，然后给自己的理解程度打分。\n"
+                "2. **独立答题**：助手的内容会被隐藏，回答 3 个小问题（编程题仍能看到代码）。\n\n"
+                "**注意事项：**\n"
+                "- 请一次做完，不要切换到其他页面；\n"
+                "- 不要使用其他 AI、搜索引擎或计算器，也不要自己运行代码；\n"
+                "- 答案写法：数字写 `3`，列表写 `80 99`，分数写 `3/2`；不会就留空。"),
   "switch_title": "接下来：{name}",
   "switch_body": "接下来两道题由 **{name}** 协助。",
   "review": "回顾{n} 做了什么",

@@ -434,14 +434,17 @@ elif ss.step == "warmup":
 
 elif ss.step == "howto":
     st.title(T("how_title"))
-    st.markdown(T("how_body"))
-    with st.container(border=True):
-        st.markdown(T("how_example"))
-        st.markdown(T("how_ex_task"))
-        st.code("def largest(nums):\n best = nums[0]\n for x in nums[1:]:\n  if x > best:\n   best = x\n return best", language="python")
-        st.markdown(T("how_ex_q1"))
-        st.markdown(T("how_ex_mod"))
-    st.markdown(T("how_formats"))
+    if S.VERSION >= 6:                     # version 6: only what to do and what to keep in mind
+        st.markdown(T("how_body6"))
+    else:
+        st.markdown(T("how_body"))
+        with st.container(border=True):
+            st.markdown(T("how_example"))
+            st.markdown(T("how_ex_task"))
+            st.code("def largest(nums):\n best = nums[0]\n for x in nums[1:]:\n  if x > best:\n   best = x\n return best", language="python")
+            st.markdown(T("how_ex_q1"))
+            st.markdown(T("how_ex_mod"))
+        st.markdown(T("how_formats"))
     if st.button(T("how_start"), type="primary"):
         L("howto_read")
         go("task_intro")
@@ -642,8 +645,7 @@ elif ss.step == "assist":
                        or cur.get("asked_steps")))
     ss.cur["steps_shown"] = bool(steps_mode)
     if steps_mode:
-        if not cur.get("asked_steps"):
-            st.caption(T("steps_note"))
+        st.caption(T("steps_note"))
         show_steps(cur["task"], ss.shown_path)
     else:
         show_solution(cur["domain"], cur["task"], ss.shown_path)
@@ -674,7 +676,9 @@ elif ss.step == "assist":
                 st.markdown(T("expl_head"))
                 for c in note:
                     show_primer(c, full=False)
-            if req["main"] and more and st.button(T("ask_more") if note else T("ask_explain"), key=f"askx_{ss.task_i}"):
+            only_basics = all(S._tier(c, cur["domain"]) == "intro" for c in req["main"])
+            label = T("ask_more") if note else (T("ask_basics") if only_basics and passed else T("ask_explain"))
+            if req["main"] and more and st.button(label, key=f"askx_{ss.task_i}"):
                 ss.cur["asked_explain"] = req["main"] + req["basics"]
                 L("ask_explain", task=cur["task"], path=ss.shown_path, concepts=ss.cur["asked_explain"],
                   action=plan["action"])
